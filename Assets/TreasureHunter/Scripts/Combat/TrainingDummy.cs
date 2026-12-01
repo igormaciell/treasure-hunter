@@ -46,7 +46,7 @@ namespace TreasureHunter
             if (info.source == DamageSource.Bullet && !warnedAboutBullets && PlayerCombat.Instance != null)
             {
                 warnedAboutBullets = true;
-                PlayerCombat.Instance.ShowHint("Poupe balas! Treine a coronhada [V] no boneco: ela não gasta munição.");
+                HintSystem.RegisterTip("poupe balas! Treine a coronhada [V] no boneco: ela não gasta munição.");
             }
             return true;
         }

@@ -171,13 +171,14 @@ namespace TreasureHunter
         }
 
         /// <summary>
-        /// Mostra uma dica curta no HUD do parkour (ou no tutorial, se o HUD não existir).
+        /// Mostra uma resposta curta a uma ação do jogador (totem colocado, posição inválida, checkpoint).
+        /// Dicas de "como fazer" usam <see cref="HintSystem.RegisterTip"/> e só aparecem depois de 3 erros.
         /// </summary>
         /// <param name="text">Texto.</param>
         public static void Hint(string text)
         {
             if (ParkourHUD.Instance != null) ParkourHUD.Instance.ShowHint(text);
-            else if (GameManager.Instance != null && GameManager.Instance.ui != null) GameManager.Instance.ui.ShowTutorial(text, 3f);
+            else if (GameManager.Instance != null && GameManager.Instance.ui != null) GameManager.Instance.ui.ShowTipNow(text, 3f);
         }
 
         /// <summary>

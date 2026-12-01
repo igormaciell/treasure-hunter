@@ -278,6 +278,7 @@ namespace TreasureHunter
             {
                 if (a != null) ParkourAudio.Play2D(a.totemInvalid, 0.8f);
                 ParkourUtil.Hint(string.IsNullOrEmpty(CandidateMessage) ? "Posição inválida para o totem." : CandidateMessage);
+                HintSystem.Fail();
                 return;
             }
             PlaceTotem(candidatePoint, candidateRotation, candidateStand);

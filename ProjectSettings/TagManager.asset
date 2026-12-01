@@ -10,6 +10,18 @@ TagManager:
   - Artifact
   - Rock
   - Ground
+  - Enemy
+  - Projectile
+  - Weapon
+  - Destructible
+  - Unstable
+  - Crystal
+  - Checkpoint
+  - Totem
+  - Ogre
+  - Cover
+  - HidingSpot
+  - SafeZone
   layers:
   - Default
   - TransparentFX
@@ -19,10 +31,10 @@ TagManager:
   - UI
   - 
   - 
-  - 
-  - 
-  - 
-  - 
+  - Enemy
+  - Projectile
+  - Interactable
+  - Totem
   - 
   - 
   - 

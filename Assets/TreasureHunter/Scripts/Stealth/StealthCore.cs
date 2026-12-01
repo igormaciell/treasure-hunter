@@ -216,13 +216,22 @@ namespace TreasureHunter
         public static int SightMask => CombatLayers.SightMask;
 
         /// <summary>
-        /// Mostra uma dica curta no HUD da furtividade (ou no tutorial).
+        /// Mostra uma resposta curta a uma ação do jogador (ex.: "Não há espaço para ficar de pé aqui").
         /// </summary>
         /// <param name="text">Texto.</param>
         public static void Hint(string text)
         {
             if (StealthHUD.Instance != null) StealthHUD.Instance.ShowHint(text);
-            else if (GameManager.Instance != null && GameManager.Instance.ui != null) GameManager.Instance.ui.ShowTutorial(text, 3f);
+            else if (GameManager.Instance != null && GameManager.Instance.ui != null) GameManager.Instance.ui.ShowTipNow(text, 3f);
+        }
+
+        /// <summary>
+        /// Guarda uma dica de "como fazer" para o trecho atual: ela só aparece depois de 3 erros (ser visto).
+        /// </summary>
+        /// <param name="text">Texto.</param>
+        public static void Tip(string text)
+        {
+            HintSystem.RegisterTip(text);
         }
 
         /// <summary>

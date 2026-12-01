@@ -122,8 +122,9 @@ namespace TreasureHunter
                 // Erro: o mecanismo apenas reinicia.
                 if (am != null) am.PlayAt(am.puzzleWrong, button.transform.position);
                 ResetProgress();
+                HintSystem.Fail();
                 if (GameManager.Instance != null && GameManager.Instance.ui != null)
-                    GameManager.Instance.ui.ShowLine("Hmm... não foi essa ordem. O mecanismo voltou ao início.");
+                    GameManager.Instance.ui.ShowLineNow("Hmm... não foi essa ordem. O mecanismo voltou ao início.");
             }
         }
 
@@ -166,7 +167,7 @@ namespace TreasureHunter
             if (!on && !Solved && solution != null)
             {
                 ResetProgress();
-                if (ui != null) ui.ShowLine("O mecanismo apagou... o caixote precisa ficar sobre a placa.");
+                if (ui != null) ui.ShowLineNow("O mecanismo apagou... o caixote precisa ficar sobre a placa.");
             }
 
             foreach (SymbolButton b in buttons)

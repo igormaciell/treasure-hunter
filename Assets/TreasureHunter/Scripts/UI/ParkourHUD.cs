@@ -60,7 +60,11 @@ namespace TreasureHunter
         {
             float dt = Time.unscaledDeltaTime;
             bool hasTotem = totem != null && totem.Unlocked;
-            if (totemPanel != null && totemPanel.activeSelf != hasTotem) totemPanel.SetActive(hasTotem);
+            // Com a barra de itens (inventário), o estado do totem aparece nela; o painel e o contador de quedas somem.
+            bool bar = InventoryBar.Instance != null;
+            bool showPanel = hasTotem && !bar;
+            if (totemPanel != null && totemPanel.activeSelf != showPanel) totemPanel.SetActive(showPanel);
+            if (fallsText != null && fallsText.gameObject.activeSelf == bar) fallsText.gameObject.SetActive(!bar);
             if (hasTotem && totemStatus != null)
             {
                 totemStatus.text = totem.Totem != null && totem.Totem.Placed

@@ -30,6 +30,12 @@ namespace TreasureHunter
         public float crouchedHeight = 1.15f;
         public float standingCameraHeight = 1.55f;
         public float crouchedCameraHeight = 1.05f;
+        /// <summary>Teto mais baixo que isto (m) faz John deitar e rastejar (fendas e túneis de 1,35 m).</summary>
+        public float crawlCeiling = 1.5f;
+        /// <summary>Velocidade rastejando (fração da velocidade de andar).</summary>
+        public float crawlSpeedMultiplier = 0.38f;
+        /// <summary>Altura da câmera rastejando.</summary>
+        public float crawlCameraHeight = 0.75f;
 
         [Header("Ruído (raio em metros)")]
         public float crouchStepNoise = 0.8f;
@@ -58,6 +64,8 @@ namespace TreasureHunter
 
         /// <summary>Agachado.</summary>
         public bool IsCrouched { get; private set; }
+        /// <summary>Deitado, rastejando (agachado sob um teto baixo: túneis e fendas).</summary>
+        public bool IsCrawling { get; private set; }
         /// <summary>Morto (golpe de ogro) até voltar ao checkpoint.</summary>
         public bool IsDead { get; private set; }
         /// <summary>Exposição à luz no ponto de John (0 = breu, 1 = muito iluminado).</summary>
@@ -85,9 +93,9 @@ namespace TreasureHunter
         /// <summary>Mortes (golpes de ogro).</summary>
         public int Deaths { get; private set; }
         /// <summary>Ponto central do corpo (alvo dos testes de visão).</summary>
-        public Vector3 Center => transform.position + Vector3.up * (IsCrouched ? 0.65f : 1.1f);
+        public Vector3 Center => transform.position + Vector3.up * (IsCrawling ? 0.3f : IsCrouched ? 0.6f : 1.1f);
         /// <summary>Altura da cabeça para os testes de visão.</summary>
-        public float HeadHeight => IsCrouched ? 1.0f : 1.65f;
+        public float HeadHeight => IsCrawling ? 0.45f : IsCrouched ? 0.95f : 1.65f;
 
         /// <summary>Disparado ao agachar/levantar.</summary>
         public event System.Action<bool> CrouchChanged;
@@ -107,6 +115,7 @@ namespace TreasureHunter
         private static readonly List<Light> SceneLights = new List<Light>();
         private float lightsRefresh;
         private static readonly int CrouchHash = Animator.StringToHash("Crouch");
+        private static readonly int CrawlHash = Animator.StringToHash("Crawl");
         private static readonly int DeadHash = Animator.StringToHash("Dead");
         private readonly HashSet<int> animatorParams = new HashSet<int>();
 
@@ -164,6 +173,7 @@ namespace TreasureHunter
             bool canAct = GameManager.Instance == null || GameManager.Instance.CanPlayerAct();
 
             if (canAct && !IsDead) HandleCrouchInput();
+            UpdateCrawl();
             if (!IsDead) UpdateSteps();
 
             exposureTimer -= Time.deltaTime;
@@ -240,6 +250,25 @@ namespace TreasureHunter
             if (a != null) StealthAudio.Play(crouched ? a.crouchDown : a.standUp, transform.position + Vector3.up * 0.6f, 0.35f);
             if (crouched) StealthUtil.UnlockSkill("agachar");
             CrouchChanged?.Invoke(crouched);
+        }
+
+        /// <summary>
+        /// Agachado sob um teto baixo (túnel, fenda), John deita e rasteja: mais devagar e com a câmera mais baixa.
+        /// </summary>
+        private void UpdateCrawl()
+        {
+            bool crawl = false;
+            if (IsCrouched && !IsDead)
+            {
+                Vector3 from = transform.position + Vector3.up * 0.25f;
+                crawl = Physics.Raycast(from, Vector3.up, crawlCeiling - 0.25f, StealthUtil.SightMask, QueryTriggerInteraction.Ignore);
+            }
+            if (crawl == IsCrawling) return;
+            IsCrawling = crawl;
+            SetBool(CrawlHash, crawl);
+            PlayerCombat pc = GetComponent<PlayerCombat>();
+            if (pc != null) pc.armLayerSuppressed = crawl;
+            if (controller != null && IsCrouched) controller.speedMultiplier = crawl ? crawlSpeedMultiplier : crouchSpeedMultiplier;
         }
 
         // ================================================================== Ruído
@@ -371,7 +400,7 @@ namespace TreasureHunter
         {
             ThirdPersonCamera cam = ThirdPersonCamera.Instance;
             if (cam == null) return;
-            float target = IsCrouched ? crouchedCameraHeight : standingCameraHeight;
+            float target = IsCrawling ? crawlCameraHeight : IsCrouched ? crouchedCameraHeight : standingCameraHeight;
             Vector3 off = cam.targetOffset;
             off.y = Mathf.MoveTowards(off.y, target, Time.deltaTime * 2.5f);
             cam.targetOffset = off;

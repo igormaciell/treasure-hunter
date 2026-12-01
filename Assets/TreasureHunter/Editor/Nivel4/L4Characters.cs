@@ -8,7 +8,7 @@ namespace TreasureHunter.EditorTools
     /// "John_Craft_Furtivo": parte do John armado do Nível 2 (revólver, pedras, mira — sem alterá-lo), troca a
     /// lanterna do cinto pela tocha do Nível 1 na mão esquerda (agora pode ser apagada), acrescenta a
     /// furtividade (agachar, ruído, visibilidade, morte com um golpe) e um controller com as animações de
-    /// agachado (parado e andando) e de queda ao ser golpeado.
+    /// agachado (ajoelhado, parado e andando), rastejando (deitado nos túneis baixos) e de queda ao ser golpeado.
     /// </summary>
     public static class L4Characters
     {
@@ -18,8 +18,14 @@ namespace TreasureHunter.EditorTools
         private static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
         private static float[] T(params float[] v) => v;
 
-        /// <summary>Altura do quadril agachado.</summary>
-        private const float CrouchHip = 0.62f;
+        /// <summary>Altura do quadril ajoelhado (agachado).</summary>
+        private const float CrouchHip = 0.5f;
+        /// <summary>Altura do quadril deitado (rastejando).</summary>
+        private const float CrawlHip = 0.22f;
+        /// <summary>Comprimento da perna (do quadril ao pé).</summary>
+        private const float LegLength = 0.95f;
+        /// <summary>Inclinação do corpo deitado (graus para a frente).</summary>
+        private const float ProneBody = 84f;
 
         /// <summary>
         /// Cria o jogador do Nível 4.
@@ -104,8 +110,8 @@ namespace TreasureHunter.EditorTools
         // ================================================================== Animações
 
         /// <summary>
-        /// Controller: o mesmo do Nível 2 (locomoção + camada dos braços) com o agachar (parado e andando)
-        /// e a queda ao ser golpeado.
+        /// Controller: o mesmo do Nível 2 (locomoção + camada dos braços) com o agachar (ajoelhado, parado e
+        /// andando), o rastejar (deitado, parado e se arrastando; parâmetro Crawl) e a queda ao ser golpeado.
         /// </summary>
         /// <param name="model">Raiz do Animator.</param>
         /// <returns>O controller.</returns>
@@ -114,8 +120,11 @@ namespace TreasureHunter.EditorTools
             AnimatorController ctrl = L2Characters.PlayerController(model, "John_Craft_Furtivo");
             AnimationClip crouchIdle = L2Anim.Make("John4_Agachado", 2f, true, CrouchIdle);
             AnimationClip crouchWalk = L2Anim.Make("John4_Agachado_Andando", 1.1f, true, CrouchWalk);
+            AnimationClip crawlIdle = L2Anim.Make("John4_Rastejando_Parado", 2.4f, true, CrawlIdle);
+            AnimationClip crawlMove = L2Anim.Make("John4_Rastejando", 1.2f, true, CrawlMove);
             AnimationClip death = L2Anim.Make("John4_Golpeado", 1.1f, false, Death);
             ctrl.AddParameter("Crouch", AnimatorControllerParameterType.Bool);
+            ctrl.AddParameter("Crawl", AnimatorControllerParameterType.Bool);
             ctrl.AddParameter("Dead", AnimatorControllerParameterType.Bool);
 
             AnimatorStateMachine sm = ctrl.layers[0].stateMachine;
@@ -131,6 +140,12 @@ namespace TreasureHunter.EditorTools
             tree.useAutomaticThresholds = false;
             tree.AddChild(crouchIdle, 0f);
             tree.AddChild(crouchWalk, 1.6f);
+            AnimatorState crawl = ctrl.CreateBlendTreeInController("Rastejando", out BlendTree crawlTree, 0);
+            crawlTree.blendType = BlendTreeType.Simple1D;
+            crawlTree.blendParameter = "Speed";
+            crawlTree.useAutomaticThresholds = false;
+            crawlTree.AddChild(crawlIdle, 0f);
+            crawlTree.AddChild(crawlMove, 1.2f);
             AnimatorState dead = sm.AddState("Golpeado");
             dead.motion = death;
 
@@ -143,6 +158,19 @@ namespace TreasureHunter.EditorTools
                 t = crouch.AddTransition(loco);
                 t.AddCondition(AnimatorConditionMode.IfNot, 0f, "Crouch");
                 L2Anim.Instant(t, 0.2f);
+            }
+            // Ajoelhado <-> deitado (teto baixo).
+            t = crouch.AddTransition(crawl);
+            t.AddCondition(AnimatorConditionMode.If, 0f, "Crawl");
+            L2Anim.Instant(t, 0.3f);
+            t = crawl.AddTransition(crouch);
+            t.AddCondition(AnimatorConditionMode.IfNot, 0f, "Crawl");
+            L2Anim.Instant(t, 0.3f);
+            if (loco != null)
+            {
+                t = crawl.AddTransition(loco);
+                t.AddCondition(AnimatorConditionMode.IfNot, 0f, "Crouch");
+                L2Anim.Instant(t, 0.3f);
             }
             if (fall != null)
             {
@@ -165,52 +193,138 @@ namespace TreasureHunter.EditorTools
             return ctrl;
         }
 
-        /// <summary>Agachado parado: quadril baixo, uma perna à frente e outra atrás, corpo inclinado, cabeça erguida.</summary>
+        /// <summary>
+        /// Ajoelhado parado: quadril baixo, a perna da frente apoiada no chão e a de trás deitada para trás (joelho no
+        /// chão), corpo um pouco inclinado, cabeça erguida e a mão direita apoiada no joelho.
+        /// </summary>
         /// <param name="c">Clipe.</param>
         /// <param name="l">Duração.</param>
         private static void CrouchIdle(AnimationClip c, float l)
         {
-            L2Anim.HipKeys(c, T(0f, l * 0.5f, l), T(CrouchHip, CrouchHip - 0.015f, CrouchHip));
-            L2Anim.Swing(c, L2Anim.Body, l, 28f, 1.5f, 1f, 0f);
-            L2Anim.Swing(c, L2Anim.Head, l, -24f, 2f, 1f, 0.3f);
-            L2Anim.Hold(c, L2Anim.LegL, l, -50f, 0f, -3f);
-            L2Anim.Hold(c, L2Anim.LegR, l, 46f, 0f, 3f);
-            L2Anim.Swing(c, L2Anim.ArmL, l, -35f, 3f, 1f, 0f, -8f);
-            L2Anim.Swing(c, L2Anim.ArmR, l, -30f, 3f, 1f, 0.5f, 8f);
+            const float body = 12f;
+            L2Anim.HipKeys(c, T(0f, l * 0.5f, l), T(CrouchHip, CrouchHip - 0.012f, CrouchHip));
+            L2Anim.Swing(c, L2Anim.Body, l, body, 1.5f, 1f, 0f);
+            L2Anim.Swing(c, L2Anim.Head, l, -14f, 2f, 1f, 0.3f);
+            // Ângulos das pernas no mundo: frente −58° (pé no chão), trás +62° (perna deitada); menos a inclinação do corpo.
+            L2Anim.Hold(c, L2Anim.LegL, l, -58f - body, 0f, -4f);
+            L2Anim.Hold(c, L2Anim.LegR, l, 62f - body, 0f, 4f);
+            L2Anim.Swing(c, L2Anim.ArmL, l, -25f, 3f, 1f, 0f, -8f);
+            L2Anim.Swing(c, L2Anim.ArmR, l, -42f, 3f, 1f, 0.5f, 10f);
         }
 
         /// <summary>
-        /// Agachado andando: pernas alternadas abrindo para os lados no meio do passo (os pés não atravessam o
-        /// chão com o quadril baixo), corpo inclinado e passos curtos.
+        /// Ajoelhado andando: quadril baixo, passos curtos alternando as pernas; quando a perna passa por baixo do
+        /// corpo ela abre para o lado (pernas inteiriças: assim o pé não atravessa o chão). Corpo inclinado e braços
+        /// balançando ao contrário das pernas.
         /// </summary>
         /// <param name="c">Clipe.</param>
         /// <param name="l">Duração.</param>
         private static void CrouchWalk(AnimationClip c, float l)
         {
-            const int n = 12;
-            const float amp = 46f, legLen = 0.95f;
-            float[] t = new float[n + 1], hip = new float[n + 1];
+            const int n = 16;
+            const float amp = 54f;
+            float[] t = new float[n + 1], hip = new float[n + 1], body = new float[n + 1];
             float[] lx = new float[n + 1], lz = new float[n + 1], rx = new float[n + 1], rz = new float[n + 1];
             for (int i = 0; i <= n; i++)
             {
                 float u = i / (float)n;
                 t[i] = l * u;
-                hip[i] = CrouchHip + 0.02f * Mathf.Cos(u * 4f * Mathf.PI);
-                float xa = amp * Mathf.Sin(u * 2f * Mathf.PI);
-                lx[i] = xa;
-                rx[i] = -xa;
-                float cx = Mathf.Cos(xa * Mathf.Deg2Rad) * legLen;
-                float splay = cx > hip[i] ? Mathf.Acos(Mathf.Clamp01(hip[i] / cx)) * Mathf.Rad2Deg : 0f;
-                lz[i] = -splay;
-                rz[i] = splay;
+                hip[i] = CrouchHip + 0.022f * Mathf.Cos(u * 4f * Mathf.PI);
+                body[i] = 16f + 2f * Mathf.Sin(u * 4f * Mathf.PI);
+                float wl = -amp * Mathf.Sin(u * 2f * Mathf.PI);   // ângulo da perna no mundo (negativo = à frente)
+                float wr = -wl;
+                lx[i] = wl - body[i];
+                rx[i] = wr - body[i];
+                lz[i] = -Splay(wl, hip[i]);
+                rz[i] = Splay(wr, hip[i]);
             }
             L2Anim.HipKeys(c, t, hip);
+            L2Anim.Keys(c, L2Anim.Body, t, body);
             L2Anim.Keys(c, L2Anim.LegL, t, lx, null, lz);
             L2Anim.Keys(c, L2Anim.LegR, t, rx, null, rz);
-            L2Anim.Swing(c, L2Anim.Body, l, 30f, 2f, 2f, 0f);
-            L2Anim.Swing(c, L2Anim.Head, l, -26f, 2f, 2f, 0.5f);
-            L2Anim.Swing(c, L2Anim.ArmL, l, -35f, 10f, 1f, 0.5f, -8f);
-            L2Anim.Swing(c, L2Anim.ArmR, l, -30f, 10f, 1f, 0f, 8f);
+            L2Anim.Swing(c, L2Anim.Head, l, -16f, 2f, 2f, 0.5f);
+            L2Anim.Swing(c, L2Anim.ArmL, l, -25f, 18f, 1f, 0f, -8f);
+            L2Anim.Swing(c, L2Anim.ArmR, l, -32f, 22f, 1f, 0.5f, 10f);
+        }
+
+        /// <summary>
+        /// Quanto a perna abre para o lado para o pé não passar do chão (pernas sem joelho).
+        /// </summary>
+        /// <param name="worldPitch">Ângulo da perna no mundo (graus).</param>
+        /// <param name="hip">Altura do quadril.</param>
+        /// <returns>Ângulo lateral (graus).</returns>
+        private static float Splay(float worldPitch, float hip)
+        {
+            float vertical = Mathf.Cos(worldPitch * Mathf.Deg2Rad) * LegLength;
+            if (vertical <= hip) return 2f;
+            return Mathf.Acos(Mathf.Clamp01(hip / vertical)) * Mathf.Rad2Deg + 2f;
+        }
+
+        /// <summary>
+        /// Deitado parado (túnel baixo): corpo rente ao chão, pernas esticadas para trás e um pouco abertas, braços à
+        /// frente apoiados no chão e a cabeça erguida olhando para a frente.
+        /// </summary>
+        /// <param name="c">Clipe.</param>
+        /// <param name="l">Duração.</param>
+        private static void CrawlIdle(AnimationClip c, float l)
+        {
+            L2Anim.HipKeys(c, T(0f, l * 0.5f, l), T(CrawlHip, CrawlHip + 0.012f, CrawlHip));
+            L2Anim.Swing(c, L2Anim.Body, l, ProneBody, 1f, 1f, 0f);
+            L2Anim.Swing(c, L2Anim.Head, l, -66f, 3f, 1f, 0.25f);
+            L2Anim.Hold(c, L2Anim.LegL, l, 2f, 0f, -7f);
+            L2Anim.Hold(c, L2Anim.LegR, l, 2f, 0f, 7f);
+            L2Anim.Swing(c, L2Anim.ArmL, l, -164f, 2f, 1f, 0f, -12f);
+            L2Anim.Swing(c, L2Anim.ArmR, l, -160f, 2f, 1f, 0.5f, 12f);
+        }
+
+        /// <summary>
+        /// Rastejando: os braços se revezam puxando o corpo (um estica à frente enquanto o outro apoia no chão), as
+        /// pernas empurram abrindo para os lados e o corpo balança um pouco de um lado para o outro.
+        /// </summary>
+        /// <param name="c">Clipe.</param>
+        /// <param name="l">Duração.</param>
+        private static void CrawlMove(AnimationClip c, float l)
+        {
+            const int n = 16;
+            float[] t = new float[n + 1], hip = new float[n + 1];
+            float[] bx = new float[n + 1], bz = new float[n + 1];
+            float[] alx = new float[n + 1], arx = new float[n + 1];
+            float[] llx = new float[n + 1], llz = new float[n + 1], lrx = new float[n + 1], lrz = new float[n + 1];
+            for (int i = 0; i <= n; i++)
+            {
+                float u = i / (float)n;
+                float sn = Mathf.Sin(u * 2f * Mathf.PI);
+                t[i] = l * u;
+                hip[i] = CrawlHip + 0.015f * Mathf.Sin(u * 4f * Mathf.PI);
+                bx[i] = ProneBody + 1.5f * Mathf.Sin(u * 4f * Mathf.PI);
+                bz[i] = 4f * sn;
+                alx[i] = -166f + 12f * sn;     // −178 (esticado à frente) … −154 (mão no chão)
+                arx[i] = -166f - 12f * sn;
+                llx[i] = 3f + 4f * sn;
+                lrx[i] = 3f - 4f * sn;
+                llz[i] = -(7f + 6f * Mathf.Max(0f, -sn));
+                lrz[i] = 7f + 6f * Mathf.Max(0f, sn);
+            }
+            L2Anim.HipKeys(c, t, hip);
+            L2Anim.Keys(c, L2Anim.Body, t, bx, null, bz);
+            L2Anim.Keys(c, L2Anim.ArmL, t, alx, null, Fill(n + 1, -12f));
+            L2Anim.Keys(c, L2Anim.ArmR, t, arx, null, Fill(n + 1, 12f));
+            L2Anim.Keys(c, L2Anim.LegL, t, llx, null, llz);
+            L2Anim.Keys(c, L2Anim.LegR, t, lrx, null, lrz);
+            L2Anim.Swing(c, L2Anim.Head, l, -66f, 3f, 2f, 0.25f);
+        }
+
+        /// <summary>
+        /// Vetor com o mesmo valor repetido.
+        /// </summary>
+        /// <param name="n">Tamanho.</param>
+        /// <param name="v">Valor.</param>
+        /// <returns>O vetor.</returns>
+        private static float[] Fill(int n, float v)
+        {
+            float[] a = new float[n];
+            for (int i = 0; i < n; i++) a[i] = v;
+            return a;
         }
 
         /// <summary>Golpeado: tranco, joelhos cedem e John cai de bruços.</summary>

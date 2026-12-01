@@ -164,67 +164,18 @@ namespace TreasureHunter.EditorTools
             hud.torchOn = torchOn;
             hud.torchOff = torchOff;
 
-            // Painel da furtividade (canto inferior esquerdo, acima dos controles).
-            RectTransform panel = UIFactory.Panel(c, "PainelDaFurtividade", new Vector2(0, 0), new Vector2(24, 70), new Vector2(520, 230));
-            panel.pivot = new Vector2(0, 0);
-            panel.anchoredPosition = new Vector2(24, 70);
-            RectTransform eye = UIFactory.Rect(panel, "Olho", new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -12), new Vector2(84, 58), new Vector2(0, 1));
+            // Interface mínima: só um olho pequeno (a cor mostra a visibilidade de John) no canto inferior esquerdo.
+            // O perigo aparece só na borda da tela (amarela / vermelha, pulsando na perseguição). Tocha, revólver e
+            // pedras ficam na barra de itens (criada em tempo de execução pelo UIManager).
+            hud.minimal = true;
+            RectTransform eye = UIFactory.Rect(c, "OlhoDeVisibilidade", new Vector2(0, 0), new Vector2(0, 0), new Vector2(26, 22), new Vector2(64, 44), new Vector2(0, 0));
             hud.eyeIcon = eye.gameObject.AddComponent<Image>();
             hud.eyeIcon.sprite = eyeClosed;
             hud.eyeIcon.preserveAspect = true;
             hud.eyeIcon.raycastTarget = false;
-            RectTransform vt = UIFactory.Rect(panel, "Visibilidade", new Vector2(0, 1), new Vector2(0, 1), new Vector2(110, -8), new Vector2(390, 40), new Vector2(0, 1));
-            hud.visibilityText = UIFactory.Label(vt, "Texto", "ESCONDIDO", 32, TextAnchor.MiddleLeft, new Color(0.45f, 1f, 0.55f));
-            hud.visibilityText.fontStyle = FontStyle.Bold;
-            hud.visibilityFill = Bar(panel, "BarraDeVisibilidade", new Vector2(110, -52), 390f, out hud.visibilityFillImage);
-            RectTransform stance = UIFactory.Rect(panel, "Postura", new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -82), new Vector2(490, 34), new Vector2(0, 1));
-            hud.stanceText = UIFactory.Label(stance, "Texto", "De pé", 24, TextAnchor.MiddleLeft, UIFactory.TextColor);
-            hud.stanceText.supportRichText = true;
-            RectTransform ti = UIFactory.Rect(panel, "IconeTocha", new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -120), new Vector2(26, 32), new Vector2(0, 1));
-            hud.torchIcon = ti.gameObject.AddComponent<Image>();
-            hud.torchIcon.sprite = torchOff;
-            hud.torchIcon.preserveAspect = true;
-            hud.torchIcon.raycastTarget = false;
-            RectTransform tt = UIFactory.Rect(panel, "Tocha", new Vector2(0, 1), new Vector2(0, 1), new Vector2(50, -118), new Vector2(460, 34), new Vector2(0, 1));
-            hud.torchText = UIFactory.Label(tt, "Texto", "Tocha apagada [F]", 24, TextAnchor.MiddleLeft, UIFactory.TextColor);
-            hud.torchText.supportRichText = true;
-            RectTransform ni = UIFactory.Rect(panel, "IconeRuido", new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -160), new Vector2(34, 24), new Vector2(0, 1));
-            Image niImg = ni.gameObject.AddComponent<Image>();
-            niImg.sprite = ear;
-            niImg.preserveAspect = true;
-            niImg.raycastTarget = false;
-            RectTransform nt = UIFactory.Rect(panel, "Ruido", new Vector2(0, 1), new Vector2(0, 1), new Vector2(50, -154), new Vector2(200, 34), new Vector2(0, 1));
-            hud.noiseText = UIFactory.Label(nt, "Texto", "Ruído: silêncio", 22, TextAnchor.MiddleLeft, UIFactory.TextColor);
-            hud.noiseFill = Bar(panel, "BarraDeRuido", new Vector2(250, -164), 250f, out hud.noiseFillImage);
-            RectTransform spot = UIFactory.Rect(panel, "Lugar", new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -192), new Vector2(490, 32), new Vector2(0, 1));
-            hud.spotText = UIFactory.Label(spot, "Texto", "", 22, TextAnchor.MiddleLeft, new Color(0.6f, 0.95f, 1f));
-
-            // Lista dos ogros (canto superior direito, abaixo da arma).
-            RectTransform list = UIFactory.Rect(c, "Ogros", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -300), new Vector2(460, 130), new Vector2(1, 1));
-            hud.ogreList = UIFactory.Label(list, "Texto", "", 23, TextAnchor.UpperRight, UIFactory.TextColor);
-            hud.ogreList.supportRichText = true;
-
-            // Aviso de perigo (centro, acima da mira).
-            RectTransform alert = UIFactory.Rect(c, "AvisoDePerigo", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 170), new Vector2(1100, 70), new Vector2(0.5f, 0.5f));
-            hud.alertGroup = alert.gameObject.AddComponent<CanvasGroup>();
-            hud.alertGroup.alpha = 0f;
-            hud.alertGroup.blocksRaycasts = false;
-            hud.alertText = UIFactory.Label(alert, "Texto", "", 36, TextAnchor.MiddleCenter, new Color(1f, 0.4f, 0.3f));
-            hud.alertText.fontStyle = FontStyle.Bold;
-
-            // Setas para os ogros alertados (em volta da mira).
-            RectTransform arrows = UIFactory.Rect(c, "SetasDosOgros", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10, 10), new Vector2(0.5f, 0.5f));
-            hud.arrows = new RectTransform[3];
-            for (int i = 0; i < 3; i++)
-            {
-                RectTransform a = UIFactory.Rect(arrows, "Seta_" + (i + 1), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(42, 28), new Vector2(0.5f, 0.5f));
-                Image img = a.gameObject.AddComponent<Image>();
-                img.sprite = arrow;
-                img.preserveAspect = true;
-                img.raycastTarget = false;
-                a.gameObject.SetActive(false);
-                hud.arrows[i] = a;
-            }
+            Shadow eyeShadow = eye.gameObject.AddComponent<Shadow>();
+            eyeShadow.effectColor = new Color(0f, 0f, 0f, 0.8f);
+            eyeShadow.effectDistance = new Vector2(2, -2);
 
             // Vinheta de perigo (bordas da tela).
             RectTransform vig = UIFactory.Rect(c, "VinhetaDePerigo", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f));
@@ -235,11 +186,11 @@ namespace TreasureHunter.EditorTools
             vig.SetAsFirstSibling();
 
             // Dicas rápidas.
-            RectTransform hint = UIFactory.Rect(c, "DicaDaFurtividade", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 360), new Vector2(1200, 56), new Vector2(0.5f, 0));
+            RectTransform hint = UIFactory.Rect(c, "DicaDaFurtividade", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 150), new Vector2(1200, 50), new Vector2(0.5f, 0));
             hud.hintGroup = hint.gameObject.AddComponent<CanvasGroup>();
             hud.hintGroup.alpha = 0f;
             hud.hintGroup.blocksRaycasts = false;
-            hud.hintText = UIFactory.Label(hint, "Texto", "", 28, TextAnchor.MiddleCenter, new Color(0.75f, 0.95f, 1f));
+            hud.hintText = UIFactory.Label(hint, "Texto", "", 24, TextAnchor.MiddleCenter, new Color(0.75f, 0.95f, 1f));
             hud.hintText.fontStyle = FontStyle.Bold;
 
             // Batimento cardíaco (volume controlado pelo HUD).
@@ -257,10 +208,9 @@ namespace TreasureHunter.EditorTools
                 if (m != null) m.SetAsLastSibling();
             }
 
-            L2Core.Tag(ui.gameObject, AssetCategoryType.Interface, "HUD da furtividade (visibilidade, ruído, tocha, ogros)");
-            L2Core.Tag(panel.gameObject, AssetCategoryType.Interface, "Painel de visibilidade e ruído");
-            L2Core.Tag(alert.gameObject, AssetCategoryType.Interface, "Aviso de perigo com vinheta e batimento");
-            L2Core.Tag(arrows.gameObject, AssetCategoryType.Interface, "Setas dos ogros alertados");
+            L2Core.Tag(ui.gameObject, AssetCategoryType.Interface, "HUD mínimo da furtividade (olho e borda de perigo)");
+            L2Core.Tag(eye.gameObject, AssetCategoryType.Interface, "Ícone de visibilidade (olho)");
+            L2Core.Tag(vig.gameObject, AssetCategoryType.Interface, "Borda de perigo (amarela/vermelha, pulsando) com batimento");
             if (ui.pausePanel != null) L2Core.Tag(ui.pausePanel, AssetCategoryType.Interface, "Menu de pausa (reiniciar sala/jogo)");
             if (ui.gameOverPanel != null) L2Core.Tag(ui.gameOverPanel, AssetCategoryType.Interface, "Tela de derrota (voltar ao checkpoint)");
             if (ui.completePanel != null) L2Core.Tag(ui.completePanel, AssetCategoryType.Interface, "Tela de nível concluído (próximo nível)");
@@ -298,15 +248,18 @@ namespace TreasureHunter.EditorTools
         /// <returns>O sprite.</returns>
         private static Sprite VignetteSprite()
         {
-            const int size = 64;
+            // Só a moldura da tela: ~6% da largura nas laterais e ~10% da altura em cima e embaixo, sumindo para dentro.
+            const int size = 128;
+            const float bandX = 0.12f, bandY = 0.2f;
             Color[] c = new Color[size * size];
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
                 {
-                    float dx = (x + 0.5f) / size * 2f - 1f, dy = (y + 0.5f) / size * 2f - 1f;
-                    float d = Mathf.Sqrt(dx * dx * 0.8f + dy * dy * 1.1f);
-                    float a = Mathf.Clamp01((d - 0.55f) / 0.6f);
-                    c[y * size + x] = new Color(1f, 1f, 1f, a * a);
+                    float dx = Mathf.Abs((x + 0.5f) / size * 2f - 1f), dy = Mathf.Abs((y + 0.5f) / size * 2f - 1f);
+                    float ax = Mathf.Clamp01(1f - (1f - dx) / bandX);
+                    float ay = Mathf.Clamp01(1f - (1f - dy) / bandY);
+                    float a = Mathf.Max(ax, ay);
+                    c[y * size + x] = new Color(1f, 1f, 1f, a * a * (3f - 2f * a));
                 }
             Texture2D tex = L2Core.SavePng("ui4_vinheta", c, size, size, false, true, FilterMode.Bilinear, true);
             string path = AssetDatabase.GetAssetPath(tex);

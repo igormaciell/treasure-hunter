@@ -11,6 +11,18 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/TreasureHunter/Scenes/Level1.unity
     guid: aa4fade4b985be148b77d154a0043885
+  - enabled: 1
+    path: Assets/TreasureHunter/Scenes/Level2.unity
+    guid: 825601e2ee87cd04bb8f3d6b7ec7a24f
+  - enabled: 1
+    path: Assets/TreasureHunter/Scenes/Level3.unity
+    guid: c2ed686072b21bd479a4ebcac289203d
+  - enabled: 1
+    path: Assets/TreasureHunter/Scenes/Level4.unity
+    guid: f3d395f996434ee4b8bae5efdabb3163
+  - enabled: 1
+    path: Assets/TreasureHunter/Scenes/Level5.unity
+    guid: fe4d3363c9b04b847a0acd6bf790bcd2
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

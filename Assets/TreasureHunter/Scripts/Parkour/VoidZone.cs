@@ -64,6 +64,7 @@ namespace TreasureHunter
         {
             busy = true;
             Falls++;
+            if (damage <= 0) HintSystem.Fail();   // cair no abismo conta como erro (com dano, o PlayerHealth já conta)
             ParkourAudio a = ParkourAudio.Instance;
             if (a != null) ParkourAudio.Play2D(a.voidWhoosh, 0.9f);
             if (gm.ui != null) yield return gm.ui.Fade(1f, fadeOut);
@@ -79,13 +80,9 @@ namespace TreasureHunter
             if (atTotem) totem.OnRespawned();
             else ParkourUtil.SpawnAll(respawnEffects, gm.player.transform.position);
 
-            if (Falls == 1 || (Falls % 4 == 0))
-            {
-                string tip = totem != null && totem.Unlocked
-                    ? (atTotem ? "Você voltou ao totem." : "Dica: segure T para colocar o totem perto dos saltos difíceis.")
-                    : "Você caiu no abismo e voltou ao último checkpoint.";
-                ParkourUtil.Hint(tip);
-            }
+            // Dica do totem guardada para o trecho (aparece depois de 3 erros).
+            if (totem != null && totem.Unlocked && !atTotem)
+                HintSystem.RegisterTip("segure T para colocar o totem perto dos saltos difíceis: ao cair, você volta para ele.");
 
             if (gm.ui != null) yield return gm.ui.Fade(0f, fadeIn);
             busy = false;

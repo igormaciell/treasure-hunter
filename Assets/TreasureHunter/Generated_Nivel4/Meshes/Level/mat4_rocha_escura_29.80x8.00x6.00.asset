@@ -1,0 +1,167 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!43 &4300000
+Mesh:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: mat4_rocha_escura_29.80x8.00x6.00
+  serializedVersion: 11
+  m_SubMeshes:
+  - serializedVersion: 2
+    firstByte: 0
+    indexCount: 36
+    topology: 0
+    baseVertex: 0
+    firstVertex: 0
+    vertexCount: 24
+    localAABB:
+      m_Center: {x: 0, y: 0, z: 0}
+      m_Extent: {x: 14.9, y: 4, z: 3}
+  m_Shapes:
+    vertices: []
+    shapes: []
+    channels: []
+    fullWeights: []
+  m_BindPose: []
+  m_BoneNameHashes: 
+  m_RootBoneNameHash: 0
+  m_BonesAABB: []
+  m_VariableBoneCountWeights:
+    m_Data: 
+  m_MeshCompression: 0
+  m_IsReadable: 1
+  m_KeepVertices: 1
+  m_KeepIndices: 1
+  m_IndexFormat: 0
+  m_IndexBuffer: 000001000200000002000300040005000600040006000700080009000a0008000a000b000c000d000e000c000e000f00100011001200100012001300140015001600140016001700
+  m_VertexData:
+    serializedVersion: 3
+    m_VertexCount: 24
+    m_Channels:
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 3
+    - stream: 0
+      offset: 12
+      format: 0
+      dimension: 3
+    - stream: 0
+      offset: 24
+      format: 0
+      dimension: 4
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 40
+      format: 0
+      dimension: 2
+    - stream: 0
+      offset: 48
+      format: 0
+      dimension: 2
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    m_DataSize: 1344
+    _typelessdata: 66666e41000080c0000040400000803f00000000000000000000000000000000000080bf0000803f0000c0c0000000000000803b99bd7a3f66666e41000080c0000040c00000803f00000000000000000000000000000000000080bf0000803f00000000000000000d00803be85f4f3f66666e4100008040000040c00000803f00000000000000000000000000000000000080bf0000803f00000000000000410a496b3ee75f4f3f66666e4100008040000040400000803f00000000000000000000000000000000000080bf0000803f0000c0c00000004109496b3e99bd7a3f66666ec1000080c0000040c0000080bf000000000000000000000000000000000000803f0000803f00000000000000000a49eb3ee75f4f3f66666ec1000080c000004040000080bf000000000000000000000000000000000000803f0000803f0000c040000000000a49eb3e99bd7a3f66666ec10000804000004040000080bf000000000000000000000000000000000000803f0000803f0000c040000000410a496f3e99bd7a3f66666ec100008040000040c0000080bf000000000000000000000000000000000000803f0000803f00000000000000410a496f3ee85f4f3f66666ec10000804000004040000000000000803f000000000000803f00000000000000000000803f000000000000c0c06f62583f3402223f66666e410000804000004040000000000000803f000000000000803f00000000000000000000803f6666ee410000c0c00700803b3202223f66666e4100008040000040c0000000000000803f000000000000803f00000000000000000000803f6666ee41000000000000803b0349ed3e66666ec100008040000040c0000000000000803f000000000000803f00000000000000000000803f00000000000000006f62583f0749ed3e66666ec1000080c0000040c000000000000080bf000000000000803f00000000000000000000803f00000000000000000000803b3402233f66666e41000080c0000040c000000000000080bf000000000000803f00000000000000000000803f6666ee41000000006f62583f3702233f66666e41000080c00000404000000000000080bf000000000000803f00000000000000000000803f6666ee410000c0406f62583fe75f4e3f66666ec1000080c00000404000000000000080bf000000000000803f00000000000000000000803f000000000000c0400700803be55f4e3f66666ec1000080c00000404000000000000000000000803f0000803f00000000000000000000803f00000000000000000000803b0000803b66666e41000080c00000404000000000000000000000803f0000803f00000000000000000000803f6666ee41000000006f62583f0000803b66666e41000080400000404000000000000000000000803f0000803f00000000000000000000803f6666ee41000000417062583f03496b3e66666ec1000080400000404000000000000000000000803f0000803f00000000000000000000803f00000000000000416b00803b03496b3e66666e41000080c0000040c00000000000000000000080bf000080bf00000000000000000000803f6666eec1000000000000803b03496f3e66666ec1000080c0000040c00000000000000000000080bf000080bf00000000000000000000803f00000000000000006f62583f03496f3e66666ec100008040000040c00000000000000000000080bf000080bf00000000000000000000803f00000000000000417062583f0349eb3e66666e4100008040000040c00000000000000000000080bf000080bf00000000000000000000803f6666eec1000000416b00803b0349eb3e
+  m_CompressedMesh:
+    m_Vertices:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_UV:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Normals:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Tangents:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Weights:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_NormalSigns:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_TangentSigns:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_FloatColors:
+      m_NumItems: 0
+      m_Range: 0
+      m_Start: 0
+      m_Data: 
+      m_BitSize: 0
+    m_BoneIndices:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_Triangles:
+      m_NumItems: 0
+      m_Data: 
+      m_BitSize: 0
+    m_UVInfo: 0
+  m_LocalAABB:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 14.9, y: 4, z: 3}
+  m_MeshUsageFlags: 0
+  m_CookingOptions: 30
+  m_BakedConvexCollisionMesh: 
+  m_BakedTriangleCollisionMesh: 
+  'm_MeshMetrics[0]': 1
+  'm_MeshMetrics[1]': 1
+  m_MeshOptimizationFlags: 1
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 

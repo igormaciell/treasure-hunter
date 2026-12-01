@@ -23,7 +23,7 @@ namespace TreasureHunter
         {
             if (!showHint || hintShown) return;
             hintShown = true;
-            StealthUtil.Hint("Área segura: os ogros não cabem aqui. Espere e observe as patrulhas.");
+            StealthUtil.Tip("nichos e fendas baixas são seguros: os ogros não cabem. Espere ali e observe as patrulhas.");
         }
     }
 }

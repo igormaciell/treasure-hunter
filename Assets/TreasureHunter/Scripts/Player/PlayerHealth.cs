@@ -70,6 +70,7 @@ namespace TreasureHunter
 
             Current = Mathf.Max(0, Current - amount);
             invulnerableUntil = Time.time + invulnerabilityTime;
+            HintSystem.Fail();   // levar dano conta como erro no trecho (dica depois de 3)
 
             // Empurra o jogador para longe da fonte do dano, levemente para cima.
             Vector3 away = transform.position - sourcePosition;

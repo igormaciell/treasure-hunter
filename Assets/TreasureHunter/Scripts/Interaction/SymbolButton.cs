@@ -92,7 +92,7 @@ namespace TreasureHunter
         {
             if (!puzzle.Powered)
             {
-                if (GameManager.Instance != null && GameManager.Instance.ui != null) GameManager.Instance.ui.ShowLine(puzzle.UnpoweredMessage);
+                if (GameManager.Instance != null && GameManager.Instance.ui != null) GameManager.Instance.ui.ShowLineNow(puzzle.UnpoweredMessage);
                 return;
             }
             pressTimer = 0.2f;

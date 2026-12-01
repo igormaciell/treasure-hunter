@@ -124,6 +124,8 @@ namespace TreasureHunter
         public int ShotsLeft => Cylinder + Reserve;
         /// <summary>John tem alguma arma.</summary>
         public bool IsArmed => HasRevolver || HasKnife;
+        /// <summary>Desliga a camada dos braços (ex.: John deitado rastejando, com o braço apoiado no chão).</summary>
+        [System.NonSerialized] public bool armLayerSuppressed;
         /// <summary>Progresso da recarga (0 a 1).</summary>
         public float ReloadProgress => IsReloading ? Mathf.Clamp01(1f - (reloadEnd - Time.time) / reloadTime) : 0f;
         /// <summary>Velocidade horizontal atual (usada pela dispersão e pela mira do HUD).</summary>
@@ -703,7 +705,7 @@ namespace TreasureHunter
             if (animator == null) return;
             animator.SetBool(AimingHash, IsAiming);
             animator.SetInteger(WeaponHash, (int)Weapon);
-            if (animator.layerCount > 1) animator.SetLayerWeight(1, IsArmed ? 1f : 0f);
+            if (animator.layerCount > 1) animator.SetLayerWeight(1, IsArmed && !armLayerSuppressed ? 1f : 0f);
         }
 
         /// <summary>

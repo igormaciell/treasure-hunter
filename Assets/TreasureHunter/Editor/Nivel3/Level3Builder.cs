@@ -342,6 +342,14 @@ namespace TreasureHunter.EditorTools
             // Limites invisíveis ao longo do abismo (ninguém contorna o percurso pelas paredes).
             InvisibleWall(V(-18f, -40f, 6f), V(-17.2f, 44f, 127.5f));
             InvisibleWall(V(17.2f, -40f, 6f), V(18f, 44f, 127.5f));
+            // Limites das áreas de entrada e de saída: as paredes do terreno ficam íngremes demais para a colisão do
+            // heightmap, e John conseguia pular "para dentro" delas e atravessá-las. Do chão até o teto.
+            InvisibleWall(V(-15.4f, -2f, -30f), V(-14.4f, 44f, 7f));
+            InvisibleWall(V(14.4f, -2f, -30f), V(15.4f, 44f, 7f));
+            InvisibleWall(V(-15.4f, -2f, -24f), V(15.4f, 44f, -23f));
+            InvisibleWall(V(-14.4f, 11f, 126f), V(-13.4f, 44f, 150f));
+            InvisibleWall(V(13.4f, 11f, 126f), V(14.4f, 44f, 150f));
+            InvisibleWall(V(-14.4f, 11f, 142.6f), V(14.4f, 44f, 143.6f));
 
             // Teto.
             Transform prev = currentParent;

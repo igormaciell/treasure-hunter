@@ -126,7 +126,9 @@ namespace TreasureHunter
         {
             float dt = Time.unscaledDeltaTime;
             bool armed = combat != null && combat.IsArmed;
-            if (weaponPanel != null && weaponPanel.activeSelf != armed) weaponPanel.SetActive(armed);
+            // Com a barra de itens (inventário) na tela, o painel grande da arma fica escondido.
+            bool showPanel = armed && InventoryBar.Instance == null;
+            if (weaponPanel != null && weaponPanel.activeSelf != showPanel) weaponPanel.SetActive(showPanel);
 
             bool showCrosshair = armed && combat.Weapon == WeaponSlot.Revolver && combat.HasRevolver;
             if (crosshair != null && crosshair.gameObject.activeSelf != showCrosshair) crosshair.gameObject.SetActive(showCrosshair);

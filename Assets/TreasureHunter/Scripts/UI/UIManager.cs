@@ -12,6 +12,9 @@ namespace TreasureHunter
     /// menu de pausa, tela de derrota, tela de nível concluído (com botões de reiniciar e de próximo nível),
     /// Diário de Habilidades e o escurecimento de tela.
     /// As referências são preenchidas pelo gerador do nível.
+    /// Interface compacta (todos os níveis): tudo um pouco menor, objetivo numa linha curta, sem falas de John e
+    /// com as dicas guardadas pelo <see cref="HintSystem"/> (só aparecem depois de 3 erros no trecho). A barra de
+    /// itens (<see cref="InventoryBar"/>) é criada aqui se o nível não tiver uma.
     /// </summary>
     public class UIManager : MonoBehaviour
     {
@@ -68,6 +71,14 @@ namespace TreasureHunter
         [Header("Transição")]
         public Image fadeImage;
 
+        /// <summary>Resolução de referência do Canvas (maior = interface menor). 2400×1350 deixa tudo com 80%.</summary>
+        [Header("Interface compacta")]
+        public Vector2 compactReferenceResolution = new Vector2(2400f, 1350f);
+        /// <summary>Segundos que a linha de controles fica visível no começo do nível.</summary>
+        public float controlsVisibleSeconds = 12f;
+        /// <summary>Mostra as falas de John (desligado: só as reações a erros aparecem).</summary>
+        public bool showFlavorLines = false;
+
         private struct ToastData { public string title; public string body; public float duration; }
         private readonly Queue<ToastData> toastQueue = new Queue<ToastData>();
         private float toastHideAt;
@@ -76,6 +87,8 @@ namespace TreasureHunter
         private float lineHideAt;
         private float roomTitleHideAt;
         private float damageAlpha;
+        private CanvasGroup controlsGroup;
+        private float controlsHideAt;
 
         /// <summary>
         /// Liga os botões às ações do GameManager e esconde os painéis.
@@ -103,6 +116,51 @@ namespace TreasureHunter
             SetGroup(lineGroup, 0f);
             SetGroup(roomTitleGroup, 0f);
             if (damageFlash != null) damageFlash.color = new Color(0.8f, 0f, 0f, 0f);
+            ApplyCompactLayout();
+        }
+
+        /// <summary>
+        /// Deixa a interface menor e mais limpa sem precisar gerar o nível de novo: escala do Canvas, fontes menores,
+        /// objetivo numa linha e a linha de controles que some depois de alguns segundos.
+        /// </summary>
+        private void ApplyCompactLayout()
+        {
+            CanvasScaler scaler = GetComponent<CanvasScaler>();
+            if (scaler != null && scaler.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize)
+                scaler.referenceResolution = compactReferenceResolution;
+
+            SetFont(treasureText, 20);
+            SetFont(objectiveText, 21);
+            if (objectiveText != null) objectiveText.color = new Color(0.95f, 0.9f, 0.78f, 0.85f);
+            SetFont(promptText, 24);
+            SetFont(tutorialText, 21);
+            SetFont(lineText, 24);
+            SetFont(toastTitle, 26);
+            SetFont(toastBody, 20);
+            SetFont(roomTitleText, 40);
+            SetFont(roomSubtitleText, 26);
+            if (promptPanel != null && promptPanel.transform is RectTransform pr) pr.sizeDelta = new Vector2(440f, 52f);
+
+            Transform help = transform.Find("Controles");
+            if (help != null)
+            {
+                controlsGroup = help.GetComponent<CanvasGroup>();
+                if (controlsGroup == null) controlsGroup = help.gameObject.AddComponent<CanvasGroup>();
+                controlsGroup.blocksRaycasts = false;
+                Text t = help.GetComponentInChildren<Text>();
+                SetFont(t, 18);
+                controlsHideAt = Time.unscaledTime + controlsVisibleSeconds;
+            }
+        }
+
+        /// <summary>
+        /// Troca o tamanho de uma fonte (com verificação de nulo).
+        /// </summary>
+        /// <param name="t">Texto.</param>
+        /// <param name="size">Tamanho.</param>
+        private static void SetFont(Text t, int size)
+        {
+            if (t != null) t.fontSize = size;
         }
 
         /// <summary>
@@ -113,6 +171,21 @@ namespace TreasureHunter
             if (SkillManager.Instance != null) SkillManager.Instance.OnSkillUnlocked += HandleSkillUnlocked;
             if (fadeImage != null) fadeImage.color = new Color(0f, 0f, 0f, 0f);
             RefreshJournal();
+            HintSystem.TipShown += OnTipShown;
+
+            // Barra de itens (inventário): substitui o painel da ferramenta do Nível 1.
+            if (InventoryBar.Instance == null) InventoryBar.Create(this);
+            Transform tool = transform.Find("Ferramenta");
+            if (tool != null && InventoryBar.Instance != null) tool.gameObject.SetActive(false);
+        }
+
+        /// <summary>
+        /// Quando uma dica aparece (3 erros), a linha de controles também volta por um tempo.
+        /// </summary>
+        /// <param name="tip">Dica mostrada.</param>
+        private void OnTipShown(string tip)
+        {
+            controlsHideAt = Time.unscaledTime + HintSystem.HintDuration;
         }
 
         /// <summary>
@@ -121,6 +194,7 @@ namespace TreasureHunter
         private void OnDestroy()
         {
             if (SkillManager.Instance != null) SkillManager.Instance.OnSkillUnlocked -= HandleSkillUnlocked;
+            HintSystem.TipShown -= OnTipShown;
         }
 
         /// <summary>
@@ -139,6 +213,8 @@ namespace TreasureHunter
             FadeGroup(tutorialGroup, now < tutorialHideAt, dt);
             FadeGroup(lineGroup, now < lineHideAt, dt);
             FadeGroup(roomTitleGroup, now < roomTitleHideAt, dt);
+            if (controlsGroup != null)
+                controlsGroup.alpha = Mathf.MoveTowards(controlsGroup.alpha, now < controlsHideAt ? 0.7f : 0f, dt * 1.5f);
 
             // O flash vermelho de dano desaparece aos poucos.
             if (damageFlash != null && damageAlpha > 0f)
@@ -191,12 +267,13 @@ namespace TreasureHunter
         }
 
         /// <summary>
-        /// Define o texto da missão atual.
+        /// Define o objetivo atual (uma linha curta). Um objetivo novo também começa um novo trecho de dicas.
         /// </summary>
         /// <param name="text">Texto da missão.</param>
         public void SetObjective(string text)
         {
-            if (objectiveText != null) objectiveText.text = "Missão: " + text;
+            HintSystem.EnterContext(text);
+            if (objectiveText != null) objectiveText.text = string.IsNullOrEmpty(text) ? "" : "» " + text;
         }
 
         /// <summary>
@@ -235,7 +312,8 @@ namespace TreasureHunter
         /// <param name="duration">Tempo na tela, em segundos.</param>
         public void ShowToast(string title, string body, float duration = 3.5f)
         {
-            toastQueue.Enqueue(new ToastData { title = title, body = body, duration = duration });
+            // Avisos mais curtos (as inscrições lidas com [E] continuam mais tempo, pois o jogador pediu para ler).
+            toastQueue.Enqueue(new ToastData { title = title, body = body, duration = Mathf.Min(duration, duration > 5f ? 6f : 2.8f) });
         }
 
         /// <summary>
@@ -251,22 +329,43 @@ namespace TreasureHunter
         }
 
         /// <summary>
-        /// Mostra um popup curto de tutorial.
+        /// Dica de tutorial: não aparece na hora. Fica guardada como a dica do trecho atual e só é mostrada
+        /// depois de 3 erros (<see cref="HintSystem"/>).
+        /// </summary>
+        /// <param name="text">Texto da dica.</param>
+        /// <param name="duration">Ignorado (a dica usa o tempo do HintSystem).</param>
+        public void ShowTutorial(string text, float duration = 6f)
+        {
+            HintSystem.RegisterTip(text);
+        }
+
+        /// <summary>
+        /// Mostra uma dica agora (chamado pelo HintSystem depois de 3 erros).
         /// </summary>
         /// <param name="text">Texto da dica.</param>
         /// <param name="duration">Tempo na tela.</param>
-        public void ShowTutorial(string text, float duration = 6f)
+        public void ShowTipNow(string text, float duration = 8f)
         {
             if (tutorialText != null) tutorialText.text = text;
             tutorialHideAt = Time.unscaledTime + duration;
         }
 
         /// <summary>
-        /// Mostra uma fala de John (legenda na parte de baixo da tela).
+        /// Fala de John. Na interface compacta as falas ficam desligadas (<see cref="showFlavorLines"/>).
         /// </summary>
         /// <param name="text">Fala.</param>
         /// <param name="duration">Tempo na tela.</param>
         public void ShowLine(string text, float duration = 4f)
+        {
+            if (showFlavorLines) ShowLineNow(text, duration);
+        }
+
+        /// <summary>
+        /// Fala que sempre aparece: reação de John a um erro (ex.: ordem errada no puzzle).
+        /// </summary>
+        /// <param name="text">Fala.</param>
+        /// <param name="duration">Tempo na tela.</param>
+        public void ShowLineNow(string text, float duration = 3.5f)
         {
             if (lineText != null) lineText.text = "John: " + text;
             lineHideAt = Time.unscaledTime + duration;
@@ -281,7 +380,7 @@ namespace TreasureHunter
         {
             if (roomTitleText != null) roomTitleText.text = title;
             if (roomSubtitleText != null) roomSubtitleText.text = subtitle;
-            roomTitleHideAt = Time.unscaledTime + 3.5f;
+            roomTitleHideAt = Time.unscaledTime + 2.5f;
         }
 
         /// <summary>

@@ -536,6 +536,7 @@ namespace TreasureHunter.EditorTools
                 .Add(V(0, 2.2f, 0), V(3.4f, 4.4f, 0.1f), L3Palette.CrystalCore));
             L2Core.Box(portal, V(-2.2f, 2.2f, 0), V(1f, 4.4f, 1.4f));
             L2Core.Box(portal, V(2.2f, 2.2f, 0), V(1f, 4.4f, 1.4f));
+            L2Core.Box(portal, V(0, 4.8f, 0), V(5.4f, 0.9f, 1.6f));          // lintel (não dá para pular por dentro)
             GameObject exit = new GameObject("Saida");
             exit.transform.SetParent(portal.transform, false);
             L2Core.Box(exit, V(0, 1.5f, -0.6f), V(3.4f, 3f, 1.5f), true);

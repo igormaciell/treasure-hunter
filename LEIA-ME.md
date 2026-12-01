@@ -1,7 +1,8 @@
 # Treasure Hunter — Nível 1: A Entrada do Templo · Nível 2: As Catacumbas de Añang · Nível 3: A Caverna de Cristal · Nível 4: As Galerias dos Ogros
 
 Projeto Unity das entregas do 1º e do 2º bimestre (Game Development — UVV 2026/2).
-**Novo: Nível 4 (furtividade + ogros)** — veja a seção [11. Nível 4](#11-nível-4--as-galerias-dos-ogros-furtividade).
+**Novo: ajustes depois dos testes (todos os níveis)** — veja a seção [12. Ajustes](#12-ajustes-depois-dos-testes-todos-os-níveis).
+Nível 4 (furtividade + ogros): seção [11](#11-nível-4--as-galerias-dos-ogros-furtividade).
 Nível 3 (parkour): seção [10](#10-nível-3--a-caverna-de-cristal-parkour) · Nível 2 (combate): seção [9](#9-nível-2--as-catacumbas-de-añang-combate).
 **Unity 6000.0.8f1 · template Universal 3D (URP) · 3ª pessoa · tema principal: Skills.**
 
@@ -99,6 +100,8 @@ Outras novidades da superfície:
 | Esc | pausa (Continuar · Reiniciar sala · **Reiniciar jogo** · Menu principal) |
 
 No Nível 2 a tocha dá lugar às armas (tabela completa na seção 9.2). No Nível 3 entram a escalada de bordas e o totem (**T**, seção 10.2). No Nível 4, agachar (**C** ou **Ctrl**), a tocha na mão esquerda (**F**) e as pedras de distração (**G**) (seção 11.2).
+
+Em todos os níveis, a **barra de itens** no rodapé mostra os itens do nível com a tecla de cada um, e o item selecionado fica com moldura dourada. A linha de controles aparece só nos primeiros segundos, e as dicas só aparecem depois de 3 erros no mesmo trecho (seção 12).
 
 ---
 
@@ -217,7 +220,7 @@ Assets/TreasureHunter/
 - **Erros vermelhos no Console logo ao abrir:** confirmem a versão (6000.0.8f1) e o template Universal 3D. O projeto usa o pacote *Input System*, que já vem nesse template.
 - **Materiais rosa:** o projeto não está usando o URP. Criem o projeto pelo template Universal 3D.
 - **O menu "Treasure Hunter" não aparece:** existe algum erro de compilação no Console. Ele precisa ser resolvido primeiro.
-- **Nível 2: esqueletos parados ou aviso "Failed to create agent":** o NavMesh é gerado ao dar Play (objeto `Gerenciadores` → `NavMeshRuntimeBaker`). Confiram se o pacote *AI Navigation* está instalado (Window → Package Manager; vem no template).
+- **Nível 2: esqueletos parados ou aviso "Failed to create agent":** o NavMesh é gerado ao dar Play (objeto `Gerenciadores` → `NavMeshRuntimeBaker`). O projeto usa só o módulo embutido **AI** do Unity (Window → Package Manager → aba *Built-in* → **AI**, ativado por padrão); o pacote *AI Navigation* **não** é necessário.
 - **Nível 2: tiros atravessando inimigos, câmera batendo nos esqueletos:** faltam as Layers `Enemy`, `Projectile` e `Interactable`. Rodem o gerador do Nível 2 de novo (ele cria as Layers) e façam commit da pasta `ProjectSettings`.
 - **Nível 3: o totem fica sempre vermelho ou a câmera "pula" ao passar perto do totem:** falta a Layer `Totem` (ou a Tag `Unstable`). Rodem o gerador do Nível 3 de novo e façam commit da pasta `ProjectSettings`.
 - **Nível 3: terreno rosa ou sem textura:** o shader `Universal Render Pipeline/Terrain/Lit` não foi encontrado (projeto fora do URP). Com o template Universal 3D isso não acontece.
@@ -288,7 +291,7 @@ Ao morrer, **Voltar ao checkpoint** reinicia só a sala atual: inimigos, barris 
 |---|---|
 | 3 salas ligadas por passagens | `Level2Builder.BuildRoom1/2/3`, `BuildBladeCorridor`, `BuildExit`; grades `IronGate` entre as salas |
 | Arma de longo alcance com **25 disparos** | `PlayerCombat` (`startingShots = 25`, tambor de 6). `GiveRevolver` limita a 25 e `FinishReload` só move balas da reserva para o tambor. Não existe munição extra no nível. `CombatRoom` guarda e restaura o arsenal ao reiniciar a sala |
-| Controle de munição + UI | `CombatHUD`: tambor com 6 balas desenhadas, "tambor \| reserva", **"Disparos restantes: X / 25"**, barra de recarga, mira dinâmica (vermelha sobre inimigo), marcador de acerto |
+| Controle de munição + UI | Barra de itens (`InventoryBar`): revólver com "tambor\|reserva" e a linha **"X/25 disparos"** quando ele está selecionado; `CombatHUD`: barra de recarga, mira dinâmica (vermelha sobre inimigo), marcador de acerto |
 | Colisão do projétil e dano | `Projectile` (Rigidbody, `SphereCastNonAlloc` + `OnTriggerEnter`), `IDamageable.TakeHit`, `Hitbox` (cabeça ×2), `DamageInfo` |
 | Animações de disparo e recarga | Camada "Bracos" do Animator de John (`L2Characters.PlayerController`): `John2_Mirando`, `John2_Disparo`, `John2_Recarga`, `John2_Coronhada`, `John2_Faca_Golpe`, `John2_Arremesso` |
 | Partículas de impacto | `FX2_Faiscas`, `FX2_Poeira_de_Impacto`, `FX2_Lascas_de_Osso`, `FX_Pebbles`, clarão e fumaça do disparo |
@@ -420,7 +423,7 @@ O totem coletado fica salvo (`PlayerProgress.HasTotem`). No Nível 5, basta:
 | Sons de pulo, pouso, quebra e totem | `jump` (Nível 1), `land_soft`, `land_hard`, `crystal_break`, `totem_pickup`, `totem_place`, `totem_invalid`, `totem_respawn` e mais 12 em `Audio/Nivel3` (inclusive ambiente e música em loop), todos sintetizados para o projeto |
 | Animações | `John_Craft_Parkour.controller`: `John3_Parado`, `Andando`, `Correndo`, `Pulando`, `Caindo`, `Aterrissando`, `Aterrissagem_Forte`, `Escalando`, `Empurrando`, `Dano`, `Colocando_Totem` |
 | Luzes Point, Area, Baked e Mixed | Point: cristais, tochas, lanterna de cristal no cinto de John (com sombra). Mixed: `Cristal_Grande`, `Lampiao_da_Masmorra`, `Braseiro_de_Cristal`, cristais suspensos. Area (Rectangle, Baked): `LuzDeArea_*`. Baked: `Preenchimento_*`. `LightingSettings` próprio e sondas de luz |
-| UI com textos e botões; reiniciar | `ParkourHUD` (totem, aviso de colocação, checkpoint atual, quedas, alerta de queda, dicas) + pausa com **Reiniciar sala** / **Reiniciar jogo**, tela final com **Próximo nível / Reiniciar / Menu** |
+| UI com textos e botões; reiniciar | `ParkourHUD` (aviso de colocação do totem, checkpoint atual, alerta de queda) + totem na barra de itens; pausa com **Reiniciar sala** / **Reiniciar jogo**, tela final com **Próximo nível / Reiniciar / Menu** |
 | Progressão para o Nível 4 e totem no Nível 5 | `ParkourLevelExit` → `GameManager.LoadNextLevel` (cena `Level4`); `PlayerProgress` + `TotemAbility.loadSavedProgress` (seção 10.5) |
 | **70+ assets distintos** | `Docs/Inventario_Nivel3.md`, gerado com a contagem real (≈ 90 prefabs feitos para o Nível 3, fora texturas, normal maps, materiais, camadas de terreno, animações e sons) |
 
@@ -468,15 +471,14 @@ Observações:
 | V | coronhada (num ogro, só o irrita) |
 | Tab · Esc | Diário de Habilidades · pausa |
 
-O HUD da furtividade mostra:
+A interface do Nível 4 é mínima:
 
-- o **olho** de visibilidade: SEGURO, ESCONDIDO, NAS SOMBRAS, VISÍVEL ou ILUMINADO;
-- a postura, o estado da tocha e o **medidor de ruído** do último som de John;
-- a lista dos ogros com o estado de cada um;
-- **setas** em volta do centro da tela apontando para os ogros alertas (até 30 m);
-- uma vinheta e o **batimento cardíaco**, que aceleram quando um ogro está desconfiado ou perseguindo.
+- um **olho** pequeno no canto inferior esquerdo, cuja cor mostra o quanto John está visível: azul (área segura), verde (escondido), verde-amarelado (nas sombras), amarelo (visível) e vermelho (iluminado);
+- a **borda da tela** mostra o perigo: **amarela** quando um ogro desconfia (mais forte quanto mais ele nota John), **vermelha** quando John foi visto e **pulsando** enquanto um ogro o persegue;
+- o **batimento cardíaco** acelera junto com a borda;
+- a tocha, o revólver e as pedras ficam na barra de itens do rodapé.
 
-Sobre cada ogro aparece uma **barra de percepção**, um **"?" amarelo** (desconfiado) ou um **"!" vermelho** (viu John).
+Não há ícones sobre os ogros: para ver se um ogro desconfiou, é preciso observar a borda e o comportamento dele (ele para, fareja e rosna).
 
 ### 11.3 Regras da furtividade
 
@@ -516,9 +518,9 @@ Paredes no caminho abafam o som (alcance × 0,55; o disparo quase não é abafad
 | Estado | Comportamento |
 |---|---|
 | **Patrulhando** | Segue o trajeto (circuito ou ida e volta), parando em cada ponto e olhando para uma direção definida. |
-| **Suspeitando** | Para e encara a direção do som ou do vulto ("?" amarelo). Se a barra encher, persegue; se nada acontecer, investiga. |
+| **Suspeitando** | Para e encara a direção do som ou do vulto (borda amarela). Se a percepção encher, persegue; se nada acontecer, investiga. |
 | **Investigando** | Anda até o ponto suspeito, olha em volta e fareja. |
-| **Perseguindo** | Ruge ("!" vermelho) e corre atrás de John, indo até a última posição vista. Perde John depois de alguns segundos sem vê-lo. |
+| **Perseguindo** | Ruge (borda vermelha pulsando) e corre atrás de John, indo até a última posição vista. Perde John depois de alguns segundos sem vê-lo. |
 | **Retornando** | Resmunga e volta ao ponto mais próximo do trajeto. |
 | Atacando / Cambaleando | Golpe de clava (um golpe mata). Uma bala faz o ogro cambalear 1,2 s, e depois ele persegue o atirador. |
 
@@ -554,7 +556,7 @@ Dica para a apresentação: no Percurso 1, fiquem agachados na sombra do oeste e
 | Caverna natural escura, túneis estreitos, grandes formações | `Level4Builder.BuildStart/BuildCourse1/2/3` (paredes, tetos de 4,5 a 10 m, fendas de 1,35 m, nichos de 1,6 m); `DecorateRoom` (paredes irregulares, estalactites, estalagmites, raízes, líquen, musgo, pedregulhos); `Pilar_de_Rocha`, `Coluna_Grossa`, `Rochedo`, `Arco_de_Rocha`, `Laje_Caida` |
 | Vegetação subterrânea, escombros, caixas e estruturas para se esconder | `Cogumelos_Altos`, `Samambaia_da_Caverna` (`HidingSpot`), `Escombros_P/M/G`, `Caixa_Velha(_Grande)`, `Pilha_de_Caixas_Velhas`, `Carrinho_de_Mina`, `Andaime_Quebrado` (tag `Cover`), fendas e nichos (`SafeZone`) |
 | Pouca luz, sombras, pequenas fontes de luz | Luz ambiente quase zero e neblina preta (`SetupLighting`); `LightZone` nas sombras; tochas, braseiros, fogueira, fungos, cristais, poça e fendas de luz |
-| Agachar: menos ruído, menos visível, mais lento | `PlayerStealth` (cápsula 1,8 → 1,15 m, `speedMultiplier 0,5`, passos 0,8 m de ruído, visibilidade × 0,5, câmera mais baixa, `CheckCapsule` para levantar); `John4_Agachado`, `John4_Agachado_Andando` |
+| Agachar: menos ruído, menos visível, mais lento | `PlayerStealth` (cápsula 1,8 → 1,15 m, `speedMultiplier 0,5`, passos 0,8 m de ruído, visibilidade × 0,5, câmera mais baixa, `CheckCapsule` para levantar); John **ajoelhado** (`John4_Agachado`, `John4_Agachado_Andando`) e **deitado rastejando** sob teto baixo (`UpdateCrawl`, parâmetro `Crawl`, `John4_Rastejando_Parado`, `John4_Rastejando`) |
 | Visão: cone por ângulo e distância, Raycast, luz, tocha, obstáculos | `VisionSensor.Tick` (ângulo + distância + 3 `Linecast` + `PlayerStealth.VisibilityFactor` + `torchRangeMultiplier`); `PlayerStealth.UpdateExposure` (luzes da cena com `Linecast` de oclusão) |
 | Estados de alerta com transições coerentes | `OgreAI`: Patrulhando, Suspeitando, Investigando, Perseguindo, Retornando (+ Atacando, Cambaleando), com tempo de reação, olhar em volta, memória da perseguição e rugido antes de correr; evento `StateChanged` para o HUD |
 | Ruído: andar baixo, correr alto, pulo/pouso, disparo extremo, investigação aproximada | `NoiseSystem.Emit` (passos, pulo, pouso, tocha, pedras, disparos, explosões); `HearingSensor` (alcance × audição, oclusão por Raycast); `OgreAI.OnHeard` (ponto aproximado para passos, exato para pedras, perseguição imediata para disparos) |
@@ -565,7 +567,7 @@ Dica para a apresentação: no Percurso 1, fiquem agachados na sombra do oeste e
 | NavMesh / NavMeshAgent | `NavMeshRuntimeBaker` (com `includeLayers` sem gatilhos nem inimigos) e `NavMeshAgent` dos ogros (raio 0,65, altura 3) |
 | Máquina de estados | `OgreAI.Update` → `switch (CurrentState)` → `UpdatePatrol`, `UpdateSuspicious`, `UpdateInvestigate`, `UpdateChase`, `UpdateReturn`, `UpdateAttack`, `UpdateStagger`; entradas `EnterSuspicious`, `StartChase`… |
 | Collider / Rigidbody | Ogros (cápsula + Rigidbody cinemático), John (CharacterController), pedras (`ThrownStone` com Rigidbody), gatilhos de esconderijo, sombra, área segura e chão barulhento |
-| Translate / AddForce | Translate: ícones "?"/"!" flutuando sobre os ogros (`AlertIndicator.LateUpdate`). AddForce: pedras de distração (`ThrownStone.Launch`) e balas (`Projectile.Launch`) |
+| Translate / AddForce | Translate: o corpo do ogro recua ao levar um tiro e volta (`OgreAI.UpdateStagger`, no modelo). AddForce: pedras de distração (`ThrownStone.Launch`) e balas (`Projectile.Launch`) |
 | Rotação | Ogros giram para os pontos de patrulha e para olhar em volta (`Quaternion.RotateTowards`); ícones de alerta viram para a câmera; braço da tocha (`StealthTorch.LateUpdate`) |
 | Scripts reutilizáveis de percepção e patrulha | `VisionSensor`, `HearingSensor`, `PatrolRoute`, `AlertIndicator`, `NoiseSystem` (interface `INoiseListener`), `StealthVolume` → `HidingSpot` / `SafeZone` / `NoisyFloor` / `LightZone` |
 | Vetores de prefabs + escolha aleatória | `StealthUtil.SpawnRandom` / `SpawnAll`: `OgreAI.stepEffects/smashEffects/alertEffects/suspiciousEffects/breathEffects`, `NoisyFloor.stepEffects`, `ExtinguishableLight.extinguishEffects`; sons sorteados (`StealthUtil.Pick`); `DecorateRoom` sorteia estalactites e estalagmites |
@@ -574,13 +576,80 @@ Dica para a apresentação: no Percurso 1, fiquem agachados na sombra do oeste e
 | Partículas: poeira, fumaça, pedrinhas, investigação, alerta, movimento dos ogros, ambiente | `FX4_Poeira_do_Passo` (passos dos ogros), `FX4_Impacto_da_Clava`, `FX4_Pedrinhas`, `FX4_Bafo`, `FX4_Suspeita`, `FX4_Alerta`, `FX4_Fumaca`, `FX4_Fumaca_Apagada`, `FX4_Poeira_no_Ar`, `FX4_Nevoa_Rasteira`, `FX4_Gotas`, `FX4_Esporos`, `FX4_Pedrinhas_do_Teto`, `FX4_Fogueira`, `FX4_Brasas`, `FX4_Faiscas`, `FX4_Cascalho`, `FX4_Folhas` |
 | Sons de passos, respiração, rosnados, alertas e ambiente | 31 sons em `Audio/Nivel4`, sintetizados para o projeto: `ogre_step_1/2`, `ogre_breath` (loop), `ogre_growl_1/2`, `ogre_suspicious_1/2`, `ogre_sniff`, `ogre_roar_1/2`, `ogre_attack`, `ogre_smash`, `ogre_stagger`, `ogre_frustrated`, `stinger_suspicious/spotted/lost`, `heartbeat` (loop), `gravel_step_1/2`, `bone_crunch_1/2`, `foliage_rustle`, `torch_ignite/extinguish`, `crouch_down`, `stand_up`, `player_crushed`, `sector_reached`, `cave_ambience_ogres` e `music_level4` (loops) |
 | Luzes Point, Area, Baked e Mixed | Point: tochas e braseiros dos ogros, fungos, cristais, tocha de John, lampião de Brann. Mixed: fogueira dos ogros, preenchimento das fendas de luz. Area (Rectangle, Baked): `Fenda_de_Luz`. Baked: luzes de preenchimento. `LightingSettings` próprio e sondas de luz |
-| UI com textos e botões; reiniciar | `StealthHUD` (olho, postura, tocha, ruído, ogros, setas, alerta, dicas) + HUD de combate; pausa com **Reiniciar sala** / **Reiniciar jogo**; derrota com **Voltar ao checkpoint** / **Reiniciar jogo**; tela final com **Próximo nível** / **Reiniciar** / **Menu** |
+| UI com textos e botões; reiniciar | `StealthHUD` mínimo (olho + borda amarela/vermelha pulsando) + barra de itens; pausa com **Reiniciar sala** / **Reiniciar jogo**; derrota com **Voltar ao checkpoint** / **Reiniciar jogo**; tela final com **Próximo nível** / **Reiniciar** / **Menu** |
 | Saída para o Nível 5 | `StealthLevelExit` → `GameManager.LoadNextLevel` (cena `Level5`, provisória) |
 | **70+ assets distintos** | `Docs/Inventario_Nivel4.md`, gerado com a contagem real: ≈ 65 prefabs feitos para o Nível 4 (cenário, 3 ogros, John furtivo), 18 partículas e 31 sons, fora texturas, normal maps, materiais, ícones da interface e animações |
 
 ### 11.7 Se algo der errado (Nível 4)
 
 - **Aviso "Gere primeiro: Construir Nível 1 e Construir Nível 2":** confiram se `Generated` e `Generated_Nivel2` estão no repositório (`git pull`) ou rodem os geradores dos Níveis 1 e 2.
-- **Ogros parados ou "Failed to create agent":** confiram o pacote *AI Navigation* (vem no template). O NavMesh é gerado ao dar Play.
+- **Ogros parados ou "Failed to create agent":** confiram se o módulo embutido **AI** está ativado (Package Manager → *Built-in*; vem ativado). O NavMesh é gerado ao dar Play; o pacote *AI Navigation* não é necessário.
 - **Ogros que enxergam através das rochas ou tiros que atravessam os ogros:** faltam as Layers `Enemy`/`Interactable`. Rodem o gerador do Nível 4 de novo e façam commit da pasta `ProjectSettings`.
 - **Segurar Ctrl dispara atalhos do editor durante o Play (Ctrl+S, Ctrl+D):** usem **C** para agachar no editor. No jogo compilado isso não acontece.
+
+---
+
+## 12. Ajustes depois dos testes (todos os níveis)
+
+Correções e mudanças pedidas depois do primeiro teste dos Níveis 1 a 4.
+
+### 12.1 Como aplicar (uma pessoa só)
+
+1. `git pull`. Extraiam o pacote `Atualizacao_Ajustes.zip` **por cima da pasta do projeto** (substituir arquivos) e abram o Unity. Esperem compilar.
+2. Rodem **Treasure Hunter → Construir Nível 3 (parkour)** e depois **Treasure Hunter → Construir Nível 4 (furtividade)**.
+   - **Os Níveis 1 e 2 não precisam ser gerados de novo**: tudo o que mudou neles (armadilha do templo, interface, dicas, barra de itens) está nos scripts, que as cenas já usam.
+3. Testem e façam commit e push de `Assets` (inclusive `Generated_Nivel3`, `Generated_Nivel4`, `Scenes` e `Docs`). Os outros só dão `git pull`.
+
+### 12.2 O que mudou
+
+| Problema encontrado | Correção | Onde |
+|---|---|---|
+| **Nível 3:** John não passava por baixo do arco no fim da fase | O colisor do `Arco_Natural` cobria o arco inteiro. Agora há colisores só nas duas pernas e no topo: o vão do meio fica livre (≈ 2,4 m de largura e 5 m de altura na escala usada). | `L3Props` |
+| **Nível 3:** perto do portal para o Nível 4, John pulava "para dentro" da parede e a atravessava | As paredes da caverna nas áreas de entrada e de saída são o próprio terreno, íngremes demais para a colisão. Agora há **limites invisíveis do chão ao teto** nas laterais do platô de saída e atrás do portal (e também na área de entrada). O topo do portal (lintel) também ganhou colisor. | `Level3Builder`, `L3Parkour` |
+| **Nível 4:** buraco na passagem agachada do Percurso 1 para o 2 (caía no limbo) | Faltava o chão debaixo da fenda, e a fenda do Percurso 2 para o 3 tinha o mesmo problema. As duas ganharam chão. Também foram removidos pisos sobrepostos nas pontas dos túneis, que piscavam. O verificador do mapa agora confere se há chão em todo o caminho. | `Level4Builder` |
+| **Nível 1:** na armadilha do ídolo, John ficava na beirada da porta e não caía | Depois que o piso desaba, a armadilha confere se John está caindo dentro do poço. Se ele ficou na soleira, num canto ou do lado de fora, é levado para cima do buraco e cai. O controle só volta quando ele já está bem abaixo do piso. | `TempleCollapseTrap` |
+| **Todos:** interface grande e cheia de avisos | A interface ficou com 80% do tamanho e fontes menores. O objetivo aparece numa linha curta (» …). Títulos e avisos ficam menos tempo na tela. As falas de John foram desligadas (ficam só as reações a erros, como "não foi essa ordem"). A linha de controles aparece nos primeiros 12 segundos e volta junto com as dicas. | `UIManager` |
+| **Todos:** dicas demais | As dicas de "como fazer" ficam guardadas e **só aparecem depois de 3 erros no mesmo trecho** (veja 12.3). | `HintSystem` |
+| **Todos:** inventário pouco claro | Nova **barra de itens** no rodapé com todos os itens do nível de uma vez (veja 12.4). | `InventoryBar`, `PixelIcons` |
+| **Nível 4:** detecção cheia de indicadores | Ficou só a **borda da tela**: amarela quando um ogro desconfia, vermelha quando John é visto e **pulsando** durante a perseguição, com o batimento cardíaco junto. Saíram os "?"/"!" e as barras sobre os ogros, a lista de ogros, as setas e a faixa de alerta. Resta só um olho pequeno, cuja cor mostra a visibilidade. | `StealthHUD`, `L4UI`, `OgreAI.showIndicator` |
+| **Nível 4:** animação de agachar | Agachado, John fica **ajoelhado** (parado e andando). Sob um teto baixo (fendas e túneis de 1,35 m), ele **deita e rasteja**: mais devagar, com a câmera mais baixa e o braço da tocha esticado à frente. | `L4Characters` (`John4_Agachado`, `John4_Agachado_Andando`, `John4_Rastejando_Parado`, `John4_Rastejando`), `PlayerStealth.UpdateCrawl` |
+
+### 12.3 Dicas só depois de 3 erros
+
+Cada trecho do jogo é definido pelo **objetivo atual**: trocar de objetivo começa um trecho novo e zera a contagem. As dicas dos trechos continuam no código (salas, trechos, percursos, inscrições), mas agora ficam **guardadas**. No **terceiro erro** no mesmo trecho, a dica aparece por 9 s no canto inferior esquerdo, junto com a linha de controles. Mais 3 erros mostram a dica de novo.
+
+O que conta como erro:
+
+| Nível | Erros |
+|---|---|
+| Todos | levar dano (tronco, pedras, espinhos, inimigos, queda) |
+| 1 | apertar os símbolos na ordem errada |
+| 3 | cair no abismo; tentar colocar o totem num lugar inválido |
+| 4 | ser visto por um ogro (cada perseguição que começa) |
+
+As respostas diretas a uma ação continuam aparecendo na hora, porque explicam o que acabou de acontecer, por exemplo:
+
+- "Tambor vazio";
+- "Não há espaço para ficar de pé";
+- o motivo de o totem não poder ser colocado;
+- "Checkpoint".
+
+As inscrições lidas com **E** também continuam, porque o jogador pediu para ler.
+
+### 12.4 Barra de itens
+
+A barra fica no rodapé, no centro, e é criada pelo `UIManager` ao iniciar o nível. Mostra todos os itens daquele nível, cada um com a tecla no canto e a quantidade.
+
+- **Moldura dourada e um pouco maior:** a arma na mão (no Nível 1, a tocha, que é a ferramenta equipada).
+- **Moldura azul:** tocha erguida ou acesa, ou totem sendo posicionado.
+- **Apagado:** item que John ainda não pegou.
+- Acima da barra, uma linha curta descreve o item em uso (tocha acesa, totem sendo posicionado) ou, se nenhum estiver em uso, o selecionado. No caso do revólver, ela mostra os disparos restantes.
+
+| Nível | Itens na barra |
+|---|---|
+| 1 | Tocha `F` |
+| 2 | Revólver `1` (tambor\|reserva), Faca `2`, Pedras `G` (x/3) |
+| 3 | Totem `T` (apagado até ser coletado; mostra "no chão" quando colocado) |
+| 4 | Tocha `F` (acesa/apagada), Revólver `1` (6 balas no nível), Pedras `G` |
+
+A barra substitui o painel da ferramenta (Nível 1), o painel grande da arma (Níveis 2 e 4) e o painel do totem e o contador de quedas (Nível 3). Os ícones são desenhados pelo próprio script (`PixelIcons`), sem arquivos extras.

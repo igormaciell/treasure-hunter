@@ -224,7 +224,13 @@ namespace TreasureHunter.EditorTools
             Boulder(arch, V(3f, 1.4f, 0), 2.8f, 4, L3Palette.Rock);
             Boulder(arch, V(2.5f, 3.8f, 0), 2.2f, 6, L3Palette.Rock);
             arch.Add(V(0, 5.6f, 0), V(6.5f, 1.6f, 2f), L3Palette.RockDark, V(0, 0, 4));
-            L2Core.Simple("Arco_Natural", arch, C, "Arco natural de rocha", true);
+            // Colisores só nas duas pernas e no topo, acompanhando as rochas: o vão do meio (x −1,1..1,1, até 4,8 m
+            // de altura) fica livre para John passar.
+            GameObject ar = L2Core.Begin("Arco_Natural", arch);
+            L2Core.Box(ar, V(-3.05f, 2.4f, 0), V(3.9f, 4.8f, 2.2f));
+            L2Core.Box(ar, V(3.05f, 2.4f, 0), V(3.9f, 4.8f, 2.2f));
+            L2Core.Box(ar, V(0, 5.6f, 0), V(6.8f, 1.6f, 2.2f));
+            L2Core.Save(ar, C, "Arco natural de rocha");
 
             // Paredão: bloco alto de rocha que forma as bordas e paredes do abismo (origem no topo).
             VoxelModel cliff = new VoxelModel()

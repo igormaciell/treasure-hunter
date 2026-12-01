@@ -362,7 +362,7 @@ namespace TreasureHunter.EditorTools
         private static void BuildStart()
         {
             Geo("Entrada");
-            R("Chao", -7f, -18f, 7f, 6f, -1f, 0f, L4Palette.Dirt);
+            R("Chao", -7f, -18f, 7f, 4f, -1f, 0f, L4Palette.Dirt);     // até z 4: dali em diante é o chão do Percurso 1 (sem faces sobrepostas)
             R("Teto", -7f, -18f, 7f, 0f, 4.5f, 6f, L4Palette.Ceiling);
             R("Parede", -8f, -18f, -5f, 0f, 0f, 4.5f, L4Palette.Wall);
             R("Parede", 5f, -18f, 8f, 0f, 0f, 4.5f, L4Palette.Wall);
@@ -431,6 +431,7 @@ namespace TreasureHunter.EditorTools
             R("Rocha", -19f, 44f, 10.8f, 50f, 0f, 8f, L4Palette.RockDark);
             R("Rocha", 13.2f, 44f, 22f, 50f, 0f, 8f, L4Palette.RockDark);
             R("TetoDaFenda", 10.8f, 44f, 13.2f, 50f, 1.35f, 8f, L4Palette.RockDark);
+            R("ChaoDaFenda", 10.8f, 46f, 13.2f, 50f, -1f, 0f, L4Palette.Dirt);   // chão da fenda entre os dois pisos
             Safe("Fenda_P1_P2", V(10.8f, 0f, 44f), V(13.2f, 1.35f, 50f), "Fenda baixa");
             Place("Moldura_da_Fenda", V(12f, 0, 43.7f), 180f);
             Place("Moldura_da_Fenda", V(0f, 0, 6.3f), 0f);
@@ -529,6 +530,7 @@ namespace TreasureHunter.EditorTools
             R("Rocha", -17f, 98f, -9.2f, 104f, 0f, 10f, L4Palette.RockDark);
             R("Rocha", -6.8f, 98f, 24f, 104f, 0f, 10f, L4Palette.RockDark);
             R("TetoDaFenda", -9.2f, 98f, -6.8f, 104f, 1.35f, 10f, L4Palette.RockDark);
+            R("ChaoDaFenda", -9.2f, 98f, -6.8f, 104f, -1f, 0f, L4Palette.Dirt);   // chão da fenda entre os dois pisos
             Safe("Fenda_P2_P3", V(-9.2f, 0f, 98f), V(-6.8f, 1.35f, 104f), "Fenda baixa");
             Place("Moldura_da_Fenda", V(12f, 0, 50.3f), 0f);
             Place("Moldura_da_Fenda", V(-8f, 0, 97.7f), 180f);
@@ -619,7 +621,7 @@ namespace TreasureHunter.EditorTools
             // Parede norte com o túnel da saída (x 6..10).
             R("Parede", -25f, 158f, 6f, 172f, 0f, 10f, L4Palette.Wall);
             R("Parede", 10f, 158f, 24f, 172f, 0f, 10f, L4Palette.Wall);
-            R("Chao", 5f, 158f, 11f, 172f, -1f, 0f, L4Palette.FlatStone);
+            R("Chao", 5f, 160f, 11f, 172f, -1f, 0f, L4Palette.FlatStone);   // começa onde o chão do covil termina
             R("TetoDaSaida", 6f, 158f, 10f, 172f, 4f, 10f, L4Palette.RockDark);
             R("FundoDaSaida", 6f, 170f, 10f, 172f, 0f, 4f, L4Palette.RockDark);
             Place("Moldura_da_Fenda", V(-8f, 0, 104.3f), 0f);

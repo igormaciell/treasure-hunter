@@ -74,10 +74,16 @@ namespace TreasureHunter
         [Header("Resistência")]
         public float maxHealth = 600f;
         public float staggerTime = 1.2f;
+        /// <summary>Recuo visual do corpo ao levar um tiro (m), feito com Translate no modelo.</summary>
+        public float staggerKnockback = 0.45f;
 
         [Header("Referências")]
         public Animator animator;
         public AlertIndicator indicator;
+        /// <summary>
+        /// Mostra o "?"/"!" sobre a cabeça. Desligado: o perigo aparece só na borda da tela (amarela ou vermelha).
+        /// </summary>
+        public bool showIndicator = false;
         public AudioSource voice;
         public AudioSource feet;
         public AudioSource breath;
@@ -178,6 +184,7 @@ namespace TreasureHunter
             if (animator != null)
                 foreach (AnimatorControllerParameter p in animator.parameters) animatorParams.Add(p.nameHash);
             lookPhaseOffset = UnityEngine.Random.Range(0f, 10f);
+            if (indicator != null && !showIndicator) indicator.gameObject.SetActive(false);
         }
 
         /// <summary>Registra e ouve ruídos.</summary>
@@ -490,6 +497,7 @@ namespace TreasureHunter
             if (was) return;
             TimesAlerted++;
             if (PlayerStealth.Instance != null) PlayerStealth.Instance.TimesSpotted++;
+            HintSystem.Fail();   // ser visto conta como erro no trecho
             StealthUtil.SpawnAll(alertEffects, HeadPosition + Vector3.up * 0.9f);
             StealthAudio a = StealthAudio.Instance;
             if (a != null) StealthAudio.Play2D(a.spottedStinger, 0.7f);
@@ -655,7 +663,19 @@ namespace TreasureHunter
         {
             Stop();
             stateTimer -= dt;
-            if (stateTimer <= 0f) StartChase(lastKnown, true);
+            // O corpo recua (Translate no modelo, que não é controlado pelo NavMeshAgent) e volta ao lugar.
+            if (animator != null)
+            {
+                Transform model = animator.transform;
+                float t = 1f - Mathf.Clamp01(stateTimer / Mathf.Max(0.01f, staggerTime));
+                float target = -staggerKnockback * Mathf.Sin(Mathf.Clamp01(t * 1.6f) * Mathf.PI);
+                model.Translate(new Vector3(0f, 0f, target - model.localPosition.z), Space.Self);
+            }
+            if (stateTimer <= 0f)
+            {
+                if (animator != null) animator.transform.localPosition = Vector3.zero;
+                StartChase(lastKnown, true);
+            }
         }
 
         // ================================================================== Retornando
@@ -890,6 +910,9 @@ namespace TreasureHunter
         private void UpdateAnimator()
         {
             if (animator == null) return;
+            // Se o cambaleio foi interrompido (reinício do trecho), o modelo volta ao centro.
+            if (CurrentState != State.Staggered && animator.transform.localPosition.sqrMagnitude > 0.0001f)
+                animator.transform.localPosition = Vector3.zero;
             Vector3 v = agent.isActiveAndEnabled ? agent.velocity : Vector3.zero;
             float speed = new Vector3(v.x, 0f, v.z).magnitude;
             if (animatorParams.Contains(SpeedHash)) animator.SetFloat(SpeedHash, speed, 0.15f, Time.deltaTime);
@@ -953,7 +976,7 @@ namespace TreasureHunter
         /// </summary>
         private void UpdateIndicator()
         {
-            if (indicator == null) return;
+            if (indicator == null || !showIndicator) return;
             float a = Awareness;
             switch (CurrentState)
             {

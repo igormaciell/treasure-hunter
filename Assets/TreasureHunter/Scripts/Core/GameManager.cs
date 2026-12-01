@@ -69,6 +69,7 @@ namespace TreasureHunter
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
             Time.timeScale = 1f;
+            HintSystem.ResetForLevel();
         }
 
         /// <summary>

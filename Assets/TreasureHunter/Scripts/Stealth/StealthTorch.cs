@@ -23,6 +23,8 @@ namespace TreasureHunter
         public float litRange = 10f;
         /// <summary>Ângulo do braço com a tocha erguida à frente.</summary>
         public float litArmAngle = -70f;
+        /// <summary>Ângulo do braço com a tocha acesa quando John está deitado rastejando (braço esticado à frente).</summary>
+        public float crawlArmAngle = -165f;
         /// <summary>Ruído ao acender/apagar.</summary>
         public float toggleNoise = 2.5f;
         /// <summary>Efeitos ao acender (faíscas) e ao apagar (fumaça) — vetores de prefabs.</summary>
@@ -72,7 +74,8 @@ namespace TreasureHunter
             armBlend = Mathf.MoveTowards(armBlend, Lit ? 1f : 0f, Time.deltaTime * 5f);
             if (armPivot != null && armBlend > 0.001f)
             {
-                Quaternion held = Quaternion.Euler(litArmAngle, 0f, -12f);
+                bool crawling = stealth != null && stealth.IsCrawling;
+                Quaternion held = Quaternion.Euler(crawling ? crawlArmAngle : litArmAngle, 0f, crawling ? -6f : -12f);
                 armPivot.localRotation = Quaternion.Slerp(armPivot.localRotation, held, armBlend);
             }
             if (torchVisual != null && armPivot != null && armPivot.parent != null)
@@ -104,7 +107,7 @@ namespace TreasureHunter
                 Vector3 p = torchVisual != null ? torchVisual.position + Vector3.up * 0.5f : transform.position + Vector3.up * 1.6f;
                 StealthUtil.SpawnAll(lit ? igniteEffects : extinguishEffects, p);
                 NoiseSystem.Emit(transform.position, toggleNoise, NoiseType.Handling, gameObject);
-                StealthUtil.Hint(lit ? "Tocha acesa: você enxerga melhor, mas os ogros te veem de longe!" : "Tocha apagada: as sombras voltam a te esconder.");
+                StealthUtil.Tip(lit ? "com a tocha acesa você enxerga melhor, mas os ogros te veem de longe. Apague com [F]." : "sem a tocha, as sombras voltam a te esconder.");
             }
             Changed?.Invoke(lit);
         }

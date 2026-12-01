@@ -81,7 +81,6 @@ namespace TreasureHunter
             AudioClip clip = lit ? igniteClip : extinguishClip;
             if (clip != null) AudioSource.PlayClipAtPoint(clip, p, 0.8f);
             NoiseSystem.Emit(transform.position, noiseRadius, NoiseType.Handling, gameObject);
-            StealthUtil.Hint(lit ? "Chama acesa." : "Chama apagada: este canto ficou na sombra.");
         }
 
         /// <summary>Volta ao estado inicial (reinício do trecho).</summary>
