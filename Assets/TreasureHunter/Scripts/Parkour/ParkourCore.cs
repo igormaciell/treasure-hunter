@@ -74,9 +74,17 @@ namespace TreasureHunter
     public static class PlayerProgress
     {
         private const string TotemKey = "TreasureHunter.Progress.Totem";
+        private const string KnifeKey = "TreasureHunter.Progress.Knife";
+        private const string FinishedKey = "TreasureHunter.Progress.Finished";
 
         /// <summary>O jogador já coletou o Totem de Checkpoint em alguma partida.</summary>
         public static bool HasTotem => PlayerPrefs.GetInt(TotemKey, 0) == 1;
+
+        /// <summary>O jogador já pegou a faca de um esqueleto (Nível 2 ou 5). O Nível 5 começa com ela.</summary>
+        public static bool HasKnife => PlayerPrefs.GetInt(KnifeKey, 0) == 1;
+
+        /// <summary>O jogador já escapou da masmorra (terminou o Nível 5) pelo menos uma vez.</summary>
+        public static bool GameFinished => PlayerPrefs.GetInt(FinishedKey, 0) == 1;
 
         /// <summary>
         /// Registra que o totem foi coletado.
@@ -88,11 +96,32 @@ namespace TreasureHunter
         }
 
         /// <summary>
-        /// Apaga o progresso salvo (útil para testar do zero).
+        /// Registra que a faca foi coletada (chamado por PlayerCombat.GiveKnife).
+        /// </summary>
+        public static void UnlockKnife()
+        {
+            if (HasKnife) return;
+            PlayerPrefs.SetInt(KnifeKey, 1);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>
+        /// Registra que o jogo foi concluído (porta de luz do Nível 5).
+        /// </summary>
+        public static void MarkGameFinished()
+        {
+            PlayerPrefs.SetInt(FinishedKey, 1);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>
+        /// Apaga o progresso salvo (totem, faca e conclusão; útil para testar do zero).
         /// </summary>
         public static void ResetAll()
         {
             PlayerPrefs.DeleteKey(TotemKey);
+            PlayerPrefs.DeleteKey(KnifeKey);
+            PlayerPrefs.DeleteKey(FinishedKey);
             PlayerPrefs.Save();
         }
     }

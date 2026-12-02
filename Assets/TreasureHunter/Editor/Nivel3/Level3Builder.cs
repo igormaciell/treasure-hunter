@@ -80,13 +80,13 @@ namespace TreasureHunter.EditorTools
         }
 
         /// <summary>
-        /// Apaga o progresso salvo (totem coletado) para testar o Nível 3 do zero.
+        /// Apaga o progresso salvo (totem coletado, faca e jogo concluído) para testar do zero.
         /// </summary>
-        [MenuItem("Treasure Hunter/Apagar progresso salvo (totem)", priority = 60)]
+        [MenuItem("Treasure Hunter/Apagar progresso salvo (totem e faca)", priority = 60)]
         public static void ResetProgress()
         {
             PlayerProgress.ResetAll();
-            EditorUtility.DisplayDialog("Treasure Hunter", "Progresso apagado: o Totem de Checkpoint terá de ser coletado de novo.", "OK");
+            EditorUtility.DisplayDialog("Treasure Hunter", "Progresso apagado: o Totem de Checkpoint terá de ser coletado de novo e a faca não vem mais pronta no Nível 5.", "OK");
         }
 
         /// <summary>
@@ -144,6 +144,12 @@ namespace TreasureHunter.EditorTools
             {
                 L2Core.UseFolders();
                 EditorUtility.ClearProgressBar();
+            }
+            // O Nível 5 reaproveita prefabs deste nível (recriados agora com novos GUIDs): se ele já existe, é refeito.
+            if (Level5Builder.IsGenerated)
+            {
+                Level5Builder.Build();
+                EditorSceneManager.OpenScene(Level3ScenePath);
             }
             return true;
         }

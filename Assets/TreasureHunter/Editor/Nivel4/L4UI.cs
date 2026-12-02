@@ -155,6 +155,27 @@ namespace TreasureHunter.EditorTools
                 if (dt != null) dt.text = "O ogro te esmagou!\n<size=28>Um golpe basta. Volte ao começo do trecho e tente outro caminho.</size>";
             }
 
+            AddStealthLayer(ui, stealth, torch);
+            L2Core.Tag(ui.gameObject, AssetCategoryType.Interface, "HUD mínimo da furtividade (olho e borda de perigo)");
+            if (ui.pausePanel != null) L2Core.Tag(ui.pausePanel, AssetCategoryType.Interface, "Menu de pausa (reiniciar sala/jogo)");
+            if (ui.gameOverPanel != null) L2Core.Tag(ui.gameOverPanel, AssetCategoryType.Interface, "Tela de derrota (voltar ao checkpoint)");
+            if (ui.completePanel != null) L2Core.Tag(ui.completePanel, AssetCategoryType.Interface, "Tela de nível concluído (próximo nível)");
+            if (ui.journalPanel != null) L2Core.Tag(ui.journalPanel, AssetCategoryType.Interface, "Diário de habilidades");
+            return ui;
+        }
+
+        /// <summary>
+        /// Acrescenta a um HUD já montado a camada da furtividade: o olho de visibilidade (canto inferior esquerdo),
+        /// a borda de perigo (amarela/vermelha, pulsando) com o batimento cardíaco e a linha de dicas rápidas.
+        /// Usada pelo Nível 4 e reaproveitada pelo Nível 5 (sala de furtividade). Precisa de BuildSprites antes.
+        /// </summary>
+        /// <param name="ui">HUD do nível.</param>
+        /// <param name="stealth">Furtividade do jogador.</param>
+        /// <param name="torch">Tocha.</param>
+        /// <returns>O StealthHUD criado.</returns>
+        public static StealthHUD AddStealthLayer(UIManager ui, PlayerStealth stealth, StealthTorch torch)
+        {
+            Transform c = ui.transform;
             StealthHUD hud = ui.gameObject.AddComponent<StealthHUD>();
             hud.stealth = stealth;
             hud.torch = torch;
@@ -208,14 +229,9 @@ namespace TreasureHunter.EditorTools
                 if (m != null) m.SetAsLastSibling();
             }
 
-            L2Core.Tag(ui.gameObject, AssetCategoryType.Interface, "HUD mínimo da furtividade (olho e borda de perigo)");
             L2Core.Tag(eye.gameObject, AssetCategoryType.Interface, "Ícone de visibilidade (olho)");
             L2Core.Tag(vig.gameObject, AssetCategoryType.Interface, "Borda de perigo (amarela/vermelha, pulsando) com batimento");
-            if (ui.pausePanel != null) L2Core.Tag(ui.pausePanel, AssetCategoryType.Interface, "Menu de pausa (reiniciar sala/jogo)");
-            if (ui.gameOverPanel != null) L2Core.Tag(ui.gameOverPanel, AssetCategoryType.Interface, "Tela de derrota (voltar ao checkpoint)");
-            if (ui.completePanel != null) L2Core.Tag(ui.completePanel, AssetCategoryType.Interface, "Tela de nível concluído (próximo nível)");
-            if (ui.journalPanel != null) L2Core.Tag(ui.journalPanel, AssetCategoryType.Interface, "Diário de habilidades");
-            return ui;
+            return hud;
         }
 
         /// <summary>

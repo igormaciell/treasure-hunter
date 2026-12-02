@@ -20,6 +20,11 @@ namespace TreasureHunter
         public bool startLit = false;
         /// <summary>Habilidade desbloqueada ao acender (opcional).</summary>
         public string skillOnLight = "";
+        /// <summary>
+        /// Só acende com a tocha de John acesa (Nível 5, onde a tocha pode estar apagada). Desligado por padrão:
+        /// no Nível 1 a tocha está sempre acesa.
+        /// </summary>
+        public bool requireLitTorch = false;
 
         /// <summary>Indica se o braseiro está aceso.</summary>
         public bool IsLit { get; private set; }
@@ -64,11 +69,45 @@ namespace TreasureHunter
         /// <param name="interactor">Quem está interagindo.</param>
         public override void Interact(PlayerInteractor interactor)
         {
+            if (requireLitTorch && !PlayerTorchLit(interactor))
+            {
+                if (GameManager.Instance != null && GameManager.Instance.ui != null)
+                    GameManager.Instance.ui.ShowLineNow("Preciso acender a tocha primeiro [F].");
+                return;
+            }
             IsLit = true;
             SetLitVisuals(true);
             SignalReceiver.Broadcast(targets, true, this);
             if (AudioManager.Instance != null) AudioManager.Instance.PlayAt(AudioManager.Instance.fireIgnite, transform.position);
             if (!string.IsNullOrEmpty(skillOnLight) && SkillManager.Instance != null) SkillManager.Instance.Unlock(skillOnLight);
+        }
+
+        /// <summary>
+        /// Texto do prompt: avisa quando falta acender a tocha.
+        /// </summary>
+        /// <returns>Texto sem a tecla.</returns>
+        public override string GetPrompt()
+        {
+            if (requireLitTorch && GameManager.Instance != null && GameManager.Instance.player != null)
+            {
+                StealthTorch t = GameManager.Instance.player.GetComponent<StealthTorch>();
+                if (t != null && !t.Lit) return prompt + " (acenda a tocha [F])";
+            }
+            return prompt;
+        }
+
+        /// <summary>
+        /// Diz se a tocha de quem interage está acesa. A tocha do Nível 1 (TorchTool) está sempre acesa;
+        /// a do Nível 4/5 (StealthTorch) pode estar apagada.
+        /// </summary>
+        /// <param name="interactor">Quem interage.</param>
+        /// <returns>true se há chama para acender o braseiro.</returns>
+        public static bool PlayerTorchLit(PlayerInteractor interactor)
+        {
+            if (interactor == null) return true;
+            StealthTorch st = interactor.GetComponent<StealthTorch>();
+            if (st != null) return st.Lit;
+            return true;
         }
 
         /// <summary>

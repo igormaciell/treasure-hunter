@@ -52,6 +52,7 @@ namespace TreasureHunter
             if (Current != null && canAct && GameInput.InteractPressed())
             {
                 Current.Interact(this);
+                PlayInteractAnimation();
             }
         }
 
@@ -59,6 +60,26 @@ namespace TreasureHunter
         /// Busca, com uma esfera de sobreposição, o objeto interativo mais próximo e mais à frente.
         /// </summary>
         /// <returns>O melhor Interactable encontrado, ou nulo.</returns>
+        private static readonly int InteractHash = Animator.StringToHash("Interact");
+        private int hasInteractParam = -1;
+
+        /// <summary>
+        /// Dispara a animação de interação ("Interact") no Animator de John, se o controller tiver esse gatilho
+        /// (o do Nível 5 tem; nos outros níveis nada acontece).
+        /// </summary>
+        private void PlayInteractAnimation()
+        {
+            Animator anim = controller != null ? controller.animator : null;
+            if (anim == null || anim.runtimeAnimatorController == null) return;
+            if (hasInteractParam < 0)
+            {
+                hasInteractParam = 0;
+                foreach (AnimatorControllerParameter p in anim.parameters)
+                    if (p.nameHash == InteractHash && p.type == AnimatorControllerParameterType.Trigger) hasInteractParam = 1;
+            }
+            if (hasInteractParam == 1) anim.SetTrigger(InteractHash);
+        }
+
         private Interactable FindBest()
         {
             Vector3 center = transform.position + Vector3.up * 0.9f + controller.Facing * forwardOffset;

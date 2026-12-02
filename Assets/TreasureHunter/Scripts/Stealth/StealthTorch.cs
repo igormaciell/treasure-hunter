@@ -31,6 +31,13 @@ namespace TreasureHunter
         public GameObject[] igniteEffects;
         public GameObject[] extinguishEffects;
 
+        /// <summary>
+        /// Raio em que a tocha ACESA revela objetos escondidos (TorchRevealable), como a tocha erguida do Nível 1.
+        /// 0 = desligado (Nível 4: lá não há nada a revelar).
+        /// </summary>
+        [Header("Enigmas de luz (Nível 5)")]
+        public float revealRadius = 0f;
+
         /// <summary>A tocha está acesa.</summary>
         public bool Lit { get; private set; }
         /// <summary>Vezes que a tocha foi acesa no nível.</summary>
@@ -63,6 +70,24 @@ namespace TreasureHunter
                 float n = Mathf.PerlinNoise(flicker, 0.37f) * 0.35f + 0.82f;
                 torchLight.intensity = litIntensity * n;
                 torchLight.range = litRange;
+            }
+            if (Lit && revealRadius > 0f) RevealNearby();
+        }
+
+        /// <summary>
+        /// Revela os objetos escondidos (TorchRevealable) dentro do raio da tocha acesa — o mesmo enigma de luz e
+        /// sombra do Nível 1, agora com a tocha que pode ser apagada.
+        /// </summary>
+        private void RevealNearby()
+        {
+            Vector3 origin = torchLight != null ? torchLight.transform.position : transform.position + Vector3.up * 1.6f;
+            float r2 = revealRadius * revealRadius;
+            // Copia para um vetor, pois revelar pode alterar a lista global.
+            TorchRevealable[] list = TorchRevealable.All.ToArray();
+            foreach (TorchRevealable t in list)
+            {
+                if (t == null || t.Revealed) continue;
+                if ((t.transform.position - origin).sqrMagnitude <= r2) t.Reveal();
             }
         }
 

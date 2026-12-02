@@ -285,6 +285,7 @@ namespace TreasureHunter
         {
             if (HasKnife) return false;
             HasKnife = true;
+            PlayerProgress.UnlockKnife();   // a faca fica salva: o Nível 5 começa com ela
             Changed?.Invoke();
             return true;
         }

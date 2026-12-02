@@ -313,7 +313,30 @@ namespace TreasureHunter
             State = GameState.LevelComplete;
             SetCursorLocked(false);
             if (AudioManager.Instance != null) AudioManager.Instance.Play2D(AudioManager.Instance.levelComplete);
+            if (ui != null) ui.ShowLevelComplete(levelName, BuildSummary());
+        }
 
+        /// <summary>
+        /// Conclui o JOGO (porta de luz do Nível 5): encerra a partida como vitória, libera o cursor e devolve o resumo
+        /// do nível. Quem chama (a tela de conclusão do jogo) mostra o resumo do seu jeito, sem a tela de nível concluído.
+        /// </summary>
+        /// <returns>O resumo do nível (ou nulo se o jogo já tinha sido concluído).</returns>
+        public string CompleteGame()
+        {
+            if (State == GameState.LevelComplete) return null;
+            State = GameState.LevelComplete;
+            Time.timeScale = 1f;
+            SetCursorLocked(false);
+            if (ui != null) ui.HidePrompt();
+            return BuildSummary();
+        }
+
+        /// <summary>
+        /// Monta o texto do resumo do nível: artefatos, moedas e joias, vida, habilidades e tempo.
+        /// </summary>
+        /// <returns>O texto do resumo.</returns>
+        public string BuildSummary()
+        {
             // Monta o texto do resumo exibido na tela de transição de nível.
             int minutes = Mathf.FloorToInt(levelTimer / 60f);
             int seconds = Mathf.FloorToInt(levelTimer % 60f);
@@ -329,8 +352,7 @@ namespace TreasureHunter
                 "Vida restante: " + hearts + " / " + maxHearts + " corações\n" +
                 "Habilidades aprendidas: " + skills + " / " + totalSkills + "\n" +
                 "Tempo: " + minutes.ToString("00") + ":" + seconds.ToString("00");
-
-            if (ui != null) ui.ShowLevelComplete(levelName, summary);
+            return summary;
         }
     }
 }

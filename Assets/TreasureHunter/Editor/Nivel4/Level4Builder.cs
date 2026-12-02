@@ -147,6 +147,12 @@ namespace TreasureHunter.EditorTools
                 L2Core.UseFolders();
                 EditorUtility.ClearProgressBar();
             }
+            // O Nível 5 reaproveita prefabs deste nível (recriados agora com novos GUIDs): se ele já existe, é refeito.
+            if (Level5Builder.IsGenerated)
+            {
+                Level5Builder.Build();
+                EditorSceneManager.OpenScene(Level4ScenePath);
+            }
             return true;
         }
 

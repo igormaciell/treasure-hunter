@@ -1,7 +1,8 @@
-# Treasure Hunter — Nível 1: A Entrada do Templo · Nível 2: As Catacumbas de Añang · Nível 3: A Caverna de Cristal · Nível 4: As Galerias dos Ogros
+# Treasure Hunter — Nível 1: A Entrada do Templo · Nível 2: As Catacumbas de Añang · Nível 3: A Caverna de Cristal · Nível 4: As Galerias dos Ogros · Nível 5: A Rota para a Superfície
 
 Projeto Unity das entregas do 1º e do 2º bimestre (Game Development — UVV 2026/2).
-**Novo: ajustes depois dos testes (todos os níveis)** — veja a seção [12. Ajustes](#12-ajustes-depois-dos-testes-todos-os-níveis).
+**Novo: Nível 5 — A Rota para a Superfície (integração final)** — veja a seção [13](#13-nível-5--a-rota-para-a-superfície-integração-final).
+Ajustes depois dos testes (todos os níveis): seção [12](#12-ajustes-depois-dos-testes-todos-os-níveis).
 Nível 4 (furtividade + ogros): seção [11](#11-nível-4--as-galerias-dos-ogros-furtividade).
 Nível 3 (parkour): seção [10](#10-nível-3--a-caverna-de-cristal-parkour) · Nível 2 (combate): seção [9](#9-nível-2--as-catacumbas-de-añang-combate).
 **Unity 6000.0.8f1 · template Universal 3D (URP) · 3ª pessoa · tema principal: Skills.**
@@ -99,7 +100,7 @@ Outras novidades da superfície:
 | Tab | Diário de Habilidades |
 | Esc | pausa (Continuar · Reiniciar sala · **Reiniciar jogo** · Menu principal) |
 
-No Nível 2 a tocha dá lugar às armas (tabela completa na seção 9.2). No Nível 3 entram a escalada de bordas e o totem (**T**, seção 10.2). No Nível 4, agachar (**C** ou **Ctrl**), a tocha na mão esquerda (**F**) e as pedras de distração (**G**) (seção 11.2).
+No Nível 2 a tocha dá lugar às armas (tabela completa na seção 9.2). No Nível 3 entram a escalada de bordas e o totem (**T**, seção 10.2). No Nível 4, agachar (**C** ou **Ctrl**), a tocha na mão esquerda (**F**) e as pedras de distração (**G**) (seção 11.2). O Nível 5 usa todos esses controles juntos (seção 13.2).
 
 Em todos os níveis, a **barra de itens** no rodapé mostra os itens do nível com a tecla de cada um, e o item selecionado fica com moldura dourada. A linha de controles aparece só nos primeiros segundos, e as dicas só aparecem depois de 3 erros no mesmo trecho (seção 12).
 
@@ -202,15 +203,16 @@ Lembrem também da OBS 2 do PDF: validar com o professor quais assets de terceir
 Assets/TreasureHunter/
 ├── Scripts/            (jogo: Core, Player, Interaction, Hazards, Collectibles, Effects, UI,
 │                        Combat e Enemies — Nível 2 —, Parkour — Nível 3 —, Stealth — Nível 4)
-├── Editor/             (gerador: menu "Treasure Hunter"; Editor/Nivel2, Nivel3 e Nivel4 = geradores dos Níveis 2, 3 e 4)
-├── Audio/              (28 sons do Nível 1), Audio/Nivel2 (41 sons), Audio/Nivel3 (19 sons) e Audio/Nivel4 (31 sons)
+├── Editor/             (gerador: menu "Treasure Hunter"; Editor/Nivel2 a Nivel5 = geradores dos Níveis 2 a 5)
+├── Audio/              (28 sons do Nível 1), Audio/Nivel2 (41 sons), Audio/Nivel3 (19 sons), Audio/Nivel4 (31 sons) e Audio/Nivel5 (10 sons)
 ├── Docs/               (mapas e inventários de assets dos níveis)
 ├── Generated/          (criado pelo gerador do Nível 1)
 ├── Generated_Nivel2/   (criado pelo gerador do Nível 2: texturas, mapas normais, materiais, malhas,
 │                        prefabs, animações, máscara de animação e configuração de iluminação)
 ├── Generated_Nivel3/   (criado pelo gerador do Nível 3: o mesmo, mais o terreno da caverna e as camadas de terreno)
 ├── Generated_Nivel4/   (criado pelo gerador do Nível 4: texturas, normal maps, materiais, prefabs, ogros, animações, ícones)
-└── Scenes/             (MainMenu, Level1, Level2, Level3, Level4 e Level5 — esta é provisória)
+├── Generated_Nivel5/   (criado pelo gerador do Nível 5: texturas, normal maps, materiais, partículas, prefabs, John final, animações)
+└── Scenes/             (MainMenu, Level1, Level2, Level3, Level4 e Level5)
 ```
 
 ---
@@ -653,3 +655,108 @@ A barra fica no rodapé, no centro, e é criada pelo `UIManager` ao iniciar o n�
 | 4 | Tocha `F` (acesa/apagada), Revólver `1` (6 balas no nível), Pedras `G` |
 
 A barra substitui o painel da ferramenta (Nível 1), o painel grande da arma (Níveis 2 e 4) e o painel do totem e o contador de quedas (Nível 3). Os ícones são desenhados pelo próprio script (`PixelIcons`), sem arquivos extras.
+
+---
+
+## 13. Nível 5 — A Rota para a Superfície (integração final)
+
+John sai das galerias dos ogros e sente uma brisa vindo de cima. Para escapar, ele precisa atravessar quatro câmaras que **sobem em direção à superfície**, cada uma testando uma das habilidades aprendidas — e a última sala termina na **porta de luz branca**, a saída definitiva da masmorra.
+O nível **não ensina nada novo**: ele reaproveita os mesmos sistemas, scripts e prefabs dos Níveis 1 a 4 (combate, tocha e enigmas, furtividade, parkour e totem).
+
+### 13.1 Como gerar (uma pessoa só)
+
+O Nível 5 tem um gerador próprio. Ele **não altera os assets dos Níveis 1 a 4**: cria a pasta `Generated_Nivel5` e substitui a cena provisória `Level5`.
+
+1. `git pull` e abram o Unity. Esperem compilar (Console sem erros vermelhos).
+2. Rodem **Treasure Hunter → Construir Nível 5 (integração final)**. Os **Níveis 1, 2, 3 e 4 precisam já ter sido gerados** (no repositório eles já estão). O gerador:
+   - garante as **Tags** (`Ogre`, `Cover`, `HidingSpot`, `SafeZone`, as de combate e as do parkour) e as **Layers** `Enemy`, `Projectile`, `Interactable` e `Totem`;
+   - cria texturas com **normal maps**, materiais, **11 partículas**, os prefabs novos (≈ 50: caverna, transição, templo, vegetação da superfície, plataformas, vinhas, porta de luz, artefatos), o **John final** e as animações;
+   - monta a cena `Level5` com as 4 salas, o HUD e a tela de conclusão do jogo;
+   - acrescenta o botão **Nível 5** no menu principal (o fim do Nível 4 já leva ao Nível 5);
+   - grava `Docs/Inventario_Nivel5.md` (contagem real de assets, separando os novos dos reaproveitados).
+3. Testem: `MainMenu` → **Nível 5** (ou abram a cena `Level5` e deem Play).
+4. Commit e push de `Assets` (inclusive `Generated_Nivel5`, `Audio/Nivel5`, `Scenes`, `Docs`) **e `ProjectSettings`**.
+
+Observações:
+
+- Rodar **Construir Nível 3** ou **Construir Nível 4** (e, em cadeia, o 1 e o 2) agora **regera também o Nível 5** no final, se ele já existir: o Nível 5 usa prefabs desses níveis, que ganham novos GUIDs a cada geração.
+- O mapa visto de cima está em `Docs/Mapa_Nivel5.png`.
+- **Iluminação assada (opcional):** **Treasure Hunter → Assar iluminação do Nível 5 (opcional)**. Sem assar, o nível funciona (luzes *Realtime* e *Mixed*); as luzes *Baked* e de *Área* só aparecem depois de assar.
+- A faca e o totem ficam salvos no computador (PlayerPrefs). **Treasure Hunter → Apagar progresso salvo** apaga também a faca e a marca de jogo concluído.
+
+### 13.2 Controles
+
+São os mesmos dos níveis anteriores, todos ao mesmo tempo:
+
+| Tecla | Ação |
+|---|---|
+| WASD · Shift · Espaço | mover · correr · pular (pular contra uma borda alta = escalar) |
+| E | interagir: queimar vinhas, acender braseiros, alavanca, botões de símbolo, apagar chamas, pegar pedras, ler, **atravessar a porta de luz** |
+| F | acender/apagar a tocha (acesa: revela símbolos e queima vinhas; mas os guardiões te veem de longe) |
+| Clique esquerdo · botão direito · R · V | atirar · mirar · recarregar · coronhada/golpe de faca |
+| 1 / 2 · G | revólver / faca · arremessar pedra |
+| C ou Ctrl | agachar (menos ruído, menos visível, passa por tetos baixos) |
+| T (segurar) | posicionar o totem (verde = pode, vermelho = não pode); soltar coloca |
+| Tab · Esc | Diário de Habilidades · pausa (Reiniciar sala · Reiniciar jogo · Menu) |
+
+### 13.3 Roteiro (mapa em `Docs/Mapa_Nivel5.png`)
+
+| Trecho | Ambientação | O que acontece | Habilidade |
+|---|---|---|---|
+| **Entrada** | Túnel de basalto que desaba atrás de John | O **diário de um explorador anterior** (E) resume os perigos à frente. John começa com o **revólver (24 balas no nível)**, a **faca** (se foi coletada no Nível 2) e o **Totem de Checkpoint** do Nível 3. | — |
+| **Sala 1 — A Horda da Caverna** | Caverna profunda: basalto, estalactites, pouca luz (brasas, cristais fracos, fungos), sem vegetação | Ao avançar, a grade de trás fecha e surgem **10 guardiões**: **5 esqueletos com faca** (avançam), **3 arqueiros** em plataformas de rocha (mantêm distância e flanqueiam) e **2 brutamontes adormecidos** junto à saída (tiros os acordam). Coberturas de rocha, **espinhos**, **barris explosivos**, **teto rachado** com alavanca e pedras para atordoar. Cada esqueleto com faca tem 35% de chance de deixar a faca. Vencer os 10 abre a grade norte. | Mestre do Combate |
+| **Sala 2 — A Câmara da Transição** | Rocha virando muro de tijolos, faixas de glifos, raízes, musgo, engrenagens girando; um pouco mais de luz | Enigma que combina tudo do Nível 1: **(1)** com a tocha acesa, **queimar as vinhas** do nicho oeste → **(2)** puxar a **alavanca**, que abre o **depósito** do leste → **(3)** acender os **dois braseiros** (oeste e no depósito) para **revelar os símbolos** acima do portão — a tocha acesa perto do mural também revela → **(4)** empurrar o **caixote** do depósito até a **placa**, que energiza o mecanismo → **(5)** apertar os **símbolos na ordem** (sorteada a cada partida). O portão só fica aberto com o caixote sobre a placa. **Marcas ocultas** nas paredes só aparecem com a luz da tocha. **Segredo:** vinhas no nicho norte escondem a **Coroa de Añang**. | Fogo que Abre Caminhos, Luz Reveladora, Engenho dos Antigos |
+| **Sala 3 — O Salão dos Guardiões** | Templo construído e mais claro: pilares entalhados, caixotes, muretas, estátua de Añang, lampadários, raios de luz | **Dois guardiões** (os ogros do Nível 4, mesma IA): **Morg** vai e volta atravessando o salão; **Brann** (com lampião) dá voltas na estátua. Coberturas, **samambaias** (esconderijo agachado), **nichos de teto baixo** e uma **galeria baixa** no leste (caminho alternativo, só agachado), faixa de **sombra** a oeste, **cacos de cerâmica** e cascalho (barulho), **chamas que podem ser apagadas** e pedras de distração. Um golpe mata; um tiro atrai os dois. **Segredo:** o **Disco Solar** no nicho nordeste. | Infiltração; **Fantasma do Templo** se nunca for visto |
+| **Sala 4 — A Subida para a Luz** | Poço aberto para o céu: sol, grama, árvores, raízes e flores misturadas a torres e muros da masmorra | Parkour de **6 a 21,5 m** sobre o vazio: torrões de terra, toco gigante, **ponte de raiz**, pilar de cristal, **plataformas frágeis**, galho, **torre** (escalada obrigatória), **plataforma móvel**, **muro estreito**, ruína com **caixote-degrau**, galhos e um **cristal fino**. Duas **pedras de checkpoint** fixas e **marcas do totem** (anel verde) nas superfícies estratégicas — cair no vazio leva ao último checkpoint (início, pedra ou totem). **Segredo:** o **Cetro do Líder** num galho alto (salto correndo). | Escalada, Checkpoint Próprio |
+| **Porta de luz** | Moldura de pedra clara tomada por luz branca | **E** na porta: as luzes crescem, partículas de luz explodem, toca o som de conclusão, a tela fica branca e aparece a **tela de conclusão do jogo** ("Você escapou da masmorra!") com a mensagem de fuga, o resumo (artefatos x/3, moedas, joias, vida, habilidades, tempo) e os botões **Jogar de novo desde o início** (Nível 1), **Jogar o Nível 5 de novo** e **Menu principal**. | Sobrevivente |
+
+Ao morrer, **Voltar ao checkpoint** reinicia só a sala atual: a horda e o arsenal voltam ao estado da entrada da sala (Sala 1), o caixote volta ao depósito (Sala 2, com "Reiniciar sala"), os guardiões voltam às rotas (Sala 3). A tela de derrota troca o texto conforme a causa (combate ou golpe de guardião).
+
+### 13.4 Requisitos do Nível 5 → onde estão
+
+| Requisito | Implementação (arquivo → função) |
+|---|---|
+| 4 salas com progressão visual (caverna → transição → templo → superfície) | `Level5Builder.BuildRoom1/2/3/4`; paletas por sala em `L5Palette` (basalto · rocha+tijolo+musgo · pedra ocre com glifos e ouro · grama, terra, casca, folhas e flores); `AtmosphereZone` + `AtmosphereController` (4 perfis: luz ambiente, neblina, **sol ligado só na superfície**, som ambiente) e troca de música (`AudioManager.SetMusic`) |
+| Sala 1: horda de 10 inimigos de curta e longa distância | `CombatRoom` (Nível 2) com 3 grupos: 5 facas, 3 arqueiros (plataformas + rampas, `attackPoints`), 2 brutamontes dormentes; `MeleeEnemy`/`RangedEnemy`/`EnemyBase` sem alteração |
+| Arma, faca, munição, dano, drop, coberturas, NavMesh | `PlayerCombat` (24 balas: `Level5Director.startingShots`), faca salva em `PlayerProgress.HasKnife` (gravada em `PlayerCombat.GiveKnife`) + `EnemyLoot` (35%); `NavMeshRuntimeBaker` próprio da sala (agente 0,4 × 1,9) |
+| Efeitos de impacto, partículas, sons e animações de combate | Os mesmos do Nível 2 (`Projectile.SpawnEffects`, `CombatAudio` com os 41 sons), barris (`Destructible`, explosão), espinhos (`SpikeTrap`), teto (`CeilingCollapseTrap` + `TrapLever`) |
+| Sala 2: símbolos escondidos, mecanismos dependentes de luz, vinhas, caixa, alavanca, placa | `BurnableVines` (novo: bloqueia a passagem; queima com a tocha acesa — fogo, fumaça e cinzas sorteados de um vetor de prefabs em pontos aleatórios), `Lever`, `StoneDoor`, `PushableCrate`, `PressurePlate`, `Brazier` (`requireLitTorch`), `TorchRevealable` (mural e **marcas ocultas**), `SymbolSequencePuzzle` + `SymbolButton` (Nível 1, sem alteração de regras) |
+| A tocha continua funcionando | `StealthTorch` (a mesma do Nível 4) com o novo `revealRadius`: acesa, revela objetos escondidos como a tocha erguida do Nível 1; queima vinhas e acende braseiros |
+| Sala 3: furtividade no templo, patrulha/investigação/perseguição, coberturas, esconderijos, caminhos alternativos | `StealthSector` (checkpoint e guardiões), `OgreAI` + `VisionSensor` + `HearingSensor` + `PatrolRoute` (Nível 4, sem alteração), `HidingSpot` (vaso com samambaia), `SafeZone` (nichos e galeria baixa), `LightZone` (sombra), `NoisyFloor` (cacos de cerâmica), `ExtinguishableLight`, `StonePile`; `NavMeshRuntimeBaker` próprio (agente 0,65 × 3: os guardiões não entram nos tetos baixos); `InfiltrationExit` (habilidades da sala) |
+| Agachamento, controle de ruído e da luz da tocha | `PlayerStealth` + `NoiseSystem` + `StealthTorch` (iguais ao Nível 4); HUD mínimo do Nível 4 (`L4UI.AddStealthLayer`: olho + borda de perigo + batimento) |
+| Sala 4: parkour com elementos naturais e artificiais | Plataformas com origem no topo: `Torrao_de_Terra_P/G`, `Toco_Plataforma`, `Raiz_Ponte`, `Galho_Grosso`, `Plataforma_do_Templo` (novos) + `Pilar_de_Cristal(_Fino)`, `Torre_da_Masmorra`, `Muro_da_Masmorra`, `Plataforma_Fragil`, `Plataforma_Movel` (Nível 3); `ParkourController` (escalada, pousos) |
+| Totem com as mesmas restrições (sem ar, sem parede, só superfícies válidas) | `TotemAbility.Validate` (Nível 3, sem alteração) no John final; `Level5Director` entrega o totem (`Unlock`); `Marca_do_Totem` indica superfícies estratégicas; `CheckpointStone` ×2; `VoidZone` |
+| Porta de luz, animação/transição, som, mensagem, tela final, reiniciar | `ExitLightDoor` (luzes crescendo, `FX5_Explosao_de_Luz`, `exit_light`) → `GameManager.CompleteGame` → `GameCompletionScreen` (clarão branco, fanfarra `victory_fanfare`, mensagem digitada, resumo e os botões de reiniciar) |
+| Colisões e Rigidbody | Caixote, barris, projéteis, plataformas (cinemáticas), John (Rigidbody + cápsula), colisores das vinhas e da porta |
+| Translate e AddForce | Translate: `StoneDoor`, `IronGate`, `SpikeTrap`; AddForce: pulo e empurrão (`PlayerController`), `Projectile`, `ThrownStone`, explosões |
+| Rotação e Torque | `Spinner` (engrenagens, artefatos), `Lever`, destroços (`AddTorque`), giro dos guardiões |
+| Máquina de estados dos inimigos | `OgreAI` (Patrulhando/Suspeitando/Investigando/Perseguindo/Retornando), `EnemyBase` (esqueletos) |
+| Raycast | Validação do totem, visão dos guardiões e dos esqueletos, escalada, mira, indicador de pouso |
+| Vetores de prefabs + randomização + spawn por funções | `CombatRoom.SpawnEnemy` (variações sorteadas, pontos embaralhados), `BurnableVines.SpawnEffects`, `CollectibleSpawner` (moedas e joias em pontos sorteados), `ExitLightDoor` (vetor de efeitos), `Destructible.Break`, `EnemyLoot.TryDrop` |
+| Tags e Layers | Tags `Cover`, `HidingSpot`, `SafeZone`, `Ground`, `Pushable`, `Artifact`, `Enemy`… ; Layers `Enemy`, `Projectile`, `Interactable`, `Totem`, `Ignore Raycast` (gatilhos e jogador) |
+| Partículas (explosão, poeira, pedras, fumaça, ambiente) | 11 novas (`FX5_Fogo_das_Vinhas`, `FX5_Fumaca_das_Vinhas`, `FX5_Cinzas`, `FX5_Brasas_da_Caverna`, `FX5_Pedrinhas_Caindo`, `FX5_Poeira_do_Templo`, `FX5_Polen`, `FX5_Folhas_Caindo`, `FX5_Vagalumes`, `FX5_Luz_da_Saida`, `FX5_Explosao_de_Luz`) + as dos níveis anteriores (explosão do barril, poeira de pouso, pedrinhas, fumaça) |
+| Sons | 10 novos em `Audio/Nivel5` (duas músicas, ambiente do templo e da superfície, vinhas queimando, zumbido e travessia da luz, fanfarra, cacos de cerâmica) + os dos Níveis 1 a 4 |
+| Animações (parado, andar, correr, ataque, pular, cair, aterrissar, interagir) | `John_Craft_Final.controller` (`L5Characters`): locomoção e braços armados (Nível 2), agachar/rastejar/golpeado (Nível 4) + `John5_Aterrissando`, `John5_Aterrissagem_Forte`, `John5_Escalando`, `John5_Colocando_Totem` e **`John5_Interagindo`** (gatilho `Interact`, disparado pelo `PlayerInteractor`) |
+| Luzes Point, Area, Baked e Mixed | Point: brasas, cristais, tochas, chamas dos guardiões, tocha de John. Mixed: lampadários, fenda de brasas, raios de sol, porta de luz, **sol direcional**. Area (Rectangle, Baked): `LuzDeArea_*` por sala. Baked: `Preenchimento_*`. `LightingSettings` próprio e sondas de luz |
+| UI com textos e botões; reiniciar | `L5UI.BuildHUD`: HUD de combate (inimigos restantes), olho/borda da furtividade, avisos do totem e da queda, barra de itens (tocha, revólver, faca, pedras, totem); pausa com **Reiniciar sala / Reiniciar jogo**; derrota com **Voltar ao checkpoint**; tela final com **Jogar de novo desde o início** |
+| **70+ assets distintos** | `Docs/Inventario_Nivel5.md`, gerado com a contagem real (prefabs distintos novos + reaproveitados, texturas, normal maps, materiais, animações e sons) |
+
+### 13.5 Scripts criados e modificados
+
+Criados (`Scripts/`): `Interaction/BurnableVines.cs`, `Core/AtmosphereZone.cs`, `Final/Level5Director.cs`, `Final/InfiltrationExit.cs`, `Final/ExitLightDoor.cs`, `Final/GameCompletionScreen.cs`.
+Criados (`Editor/Nivel5/`): `Level5Builder.cs`, `L5Core.cs`, `L5Palette.cs`, `L5Particles.cs`, `L5Props.cs`, `L5Characters.cs`, `L5UI.cs`.
+
+Modificados (compatíveis com os níveis anteriores — os valores padrão mantêm o comportamento antigo):
+
+| Arquivo | Mudança |
+|---|---|
+| `StealthTorch` | `revealRadius` (padrão 0 = desligado; o Nível 4 não muda) |
+| `Brazier` | `requireLitTorch` (padrão desligado; no Nível 1 a tocha está sempre acesa) e `PlayerTorchLit` |
+| `PlayerInteractor` | dispara o gatilho `Interact` no Animator, só se o controller tiver esse parâmetro |
+| `PlayerCombat` / `PlayerProgress` | a faca coletada fica salva (`HasKnife`); `MarkGameFinished`; `ResetAll` apaga tudo |
+| `GameManager` | `BuildSummary` (extraído de `CompleteLevel`, mesmo texto) e `CompleteGame` (fim do jogo) |
+| `AudioManager` | `SetMusic` (troca de música com esmaecimento) |
+| `InventoryBar` | mostra o espaço da faca quando inimigos da sala podem deixá-la cair |
+| `MainMenuController` | botão e cena do Nível 5 |
+| `L4UI` / `L4Characters` | a camada da furtividade (`AddStealthLayer`) e o controller do agachar (`BuildController`) viraram funções reaproveitáveis; o resultado do Nível 4 é o mesmo |
+| `Level3Builder` / `Level4Builder` | regeneram o Nível 5 no final, se ele já existir |

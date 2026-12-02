@@ -114,10 +114,11 @@ namespace TreasureHunter.EditorTools
         /// andando), o rastejar (deitado, parado e se arrastando; parâmetro Crawl) e a queda ao ser golpeado.
         /// </summary>
         /// <param name="model">Raiz do Animator.</param>
+        /// <param name="controllerName">Nome do arquivo (o Nível 5 reaproveita esta montagem e acrescenta o parkour).</param>
         /// <returns>O controller.</returns>
-        private static AnimatorController BuildController(Transform model)
+        internal static AnimatorController BuildController(Transform model, string controllerName = "John_Craft_Furtivo")
         {
-            AnimatorController ctrl = L2Characters.PlayerController(model, "John_Craft_Furtivo");
+            AnimatorController ctrl = L2Characters.PlayerController(model, controllerName);
             AnimationClip crouchIdle = L2Anim.Make("John4_Agachado", 2f, true, CrouchIdle);
             AnimationClip crouchWalk = L2Anim.Make("John4_Agachado_Andando", 1.1f, true, CrouchWalk);
             AnimationClip crawlIdle = L2Anim.Make("John4_Rastejando_Parado", 2.4f, true, CrawlIdle);

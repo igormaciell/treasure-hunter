@@ -132,6 +132,15 @@ namespace TreasureHunter
         {
             foreach (WeaponPickup p in FindObjectsByType<WeaponPickup>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (p != null && p.kind == PickupKind.Knife) return true;
+            // Inimigos que surgem durante o jogo (salas de combate) e podem deixar a faca cair (Nível 5).
+            foreach (CombatRoom room in CombatRoom.AllRooms)
+            {
+                if (room == null || room.groups == null) continue;
+                foreach (CombatRoom.SpawnGroup g in room.groups)
+                    if (g != null && g.variants != null)
+                        foreach (GameObject v in g.variants)
+                            if (v != null && v.GetComponent<EnemyLoot>() != null) return true;
+            }
             return FindObjectsByType<EnemyLoot>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length > 0;
         }
 

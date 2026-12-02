@@ -193,5 +193,45 @@ namespace TreasureHunter
         {
             if (musicSource != null) musicSource.volume = muffled ? musicVolume * 0.35f : musicVolume;
         }
+
+        /// <summary>
+        /// Troca a música de fundo com um esmaecimento curto (Nível 5: a trilha muda conforme John sobe).
+        /// </summary>
+        /// <param name="clip">Nova música (nulo = mantém a atual).</param>
+        /// <param name="fadeTime">Duração de cada metade do esmaecimento, em segundos.</param>
+        public void SetMusic(AudioClip clip, float fadeTime = 1.2f)
+        {
+            if (clip == null || musicSource == null || musicSource.clip == clip) return;
+            music = clip;
+            if (musicSwap != null) StopCoroutine(musicSwap);
+            musicSwap = StartCoroutine(SwapMusic(clip, fadeTime));
+        }
+
+        private Coroutine musicSwap;
+
+        /// <summary>
+        /// Abaixa o volume da música atual, troca o clipe e sobe o volume de novo (tempo real, ignora a pausa).
+        /// </summary>
+        /// <param name="clip">Nova música.</param>
+        /// <param name="fadeTime">Duração de cada metade.</param>
+        /// <returns>Enumerador da corrotina.</returns>
+        private System.Collections.IEnumerator SwapMusic(AudioClip clip, float fadeTime)
+        {
+            float start = musicSource.volume;
+            for (float t = 0f; t < fadeTime && musicSource.isPlaying; t += Time.unscaledDeltaTime)
+            {
+                musicSource.volume = Mathf.Lerp(start, 0f, t / fadeTime);
+                yield return null;
+            }
+            musicSource.clip = clip;
+            musicSource.volume = 0f;
+            musicSource.Play();
+            for (float t = 0f; t < fadeTime; t += Time.unscaledDeltaTime)
+            {
+                musicSource.volume = Mathf.Lerp(0f, musicVolume, t / fadeTime);
+                yield return null;
+            }
+            musicSource.volume = musicVolume;
+        }
     }
 }
